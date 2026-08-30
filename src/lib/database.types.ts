@@ -27,6 +27,10 @@ export type Profile = {
   monthly_quota: number;
   usage_this_month: number;
   credit_balance: number;
+  credits: number;
+  subscription_plan: 'free' | 'growth' | 'scale';
+  prepaid_status: 'active' | 'expired';
+  credits_reset_at: string | null;
   onboarding_completed_at: string | null;
   paddle_customer_id: string | null;
   paddle_subscription_id: string | null;
@@ -44,7 +48,7 @@ export type Template = {
   id: string;
   user_id: string | null;
   is_preset: boolean;
-  tier: 'free' | 'pro' | 'agency';
+  tier: 'free' | 'growth' | 'scale';
   title: string;
   category: string;
   html_body: string;
@@ -86,7 +90,7 @@ export type PageViewRow = {
 
 export type TemplateGalleryEntry = {
   id: string;
-  tier: 'free' | 'pro' | 'agency';
+  tier: 'free' | 'growth' | 'scale';
   title: string;
   category: string;
   width: number;
@@ -128,6 +132,14 @@ export type CreditPackage = {
   is_active: boolean;
 };
 
+export type SubscriptionPlan = {
+  id: 'growth' | 'scale';
+  name: string;
+  credits: number;
+  price_usd: number;
+  duration_days: number;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -141,6 +153,10 @@ export type Database = {
           monthly_quota?: number;
           usage_this_month?: number;
           credit_balance?: number;
+          credits?: number;
+          subscription_plan?: Profile['subscription_plan'];
+          prepaid_status?: Profile['prepaid_status'];
+          credits_reset_at?: string | null;
           onboarding_completed_at?: string | null;
           paddle_customer_id?: string | null;
           paddle_subscription_id?: string | null;
@@ -159,6 +175,10 @@ export type Database = {
           monthly_quota?: number;
           usage_this_month?: number;
           credit_balance?: number;
+          credits?: number;
+          subscription_plan?: Profile['subscription_plan'];
+          prepaid_status?: Profile['prepaid_status'];
+          credits_reset_at?: string | null;
           onboarding_completed_at?: string | null;
           paddle_customer_id?: string | null;
           paddle_subscription_id?: string | null;
@@ -343,6 +363,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      subscription_plans: {
+        Row: SubscriptionPlan;
+        Insert: {
+          id: SubscriptionPlan['id'] | 'free';
+          name: string;
+          credits: number;
+          price_usd?: number;
+          duration_days?: number | null;
+        };
+        Update: {
+          id?: SubscriptionPlan['id'] | 'free';
+          name?: string;
+          credits?: number;
+          price_usd?: number;
+          duration_days?: number | null;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       template_gallery: {
@@ -367,6 +405,14 @@ export type Database = {
           email: string | null;
           ip_address: string | null;
           created_at: string;
+        }[];
+      };
+      admin_activate_subscription: {
+        Args: { p_user_id: string; p_plan: string; p_duration_days?: number };
+        Returns: {
+          credits: number;
+          subscription_plan: string;
+          credits_reset_at: string | null;
         }[];
       };
     };

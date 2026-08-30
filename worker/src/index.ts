@@ -222,7 +222,7 @@ async function handleWhoami(request: Request, env: Env): Promise<Response> {
 
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('id, email, credits, subscription_plan, subscription_status, credits_reset_at')
+    .select('id, email, credits, subscription_plan, prepaid_status, credits_reset_at')
     .eq('api_key', token)
     .single();
 
@@ -236,7 +236,7 @@ async function handleWhoami(request: Request, env: Env): Promise<Response> {
       email: profile.email,
       credits: profile.credits,
       subscription_plan: profile.subscription_plan,
-      subscription_status: profile.subscription_status,
+      subscription_status: profile.prepaid_status,
       credits_reset_at: profile.credits_reset_at,
     },
   });

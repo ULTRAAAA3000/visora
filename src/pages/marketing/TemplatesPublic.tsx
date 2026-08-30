@@ -65,20 +65,20 @@ export default function TemplatesPublic() {
               <div
                 key={tpl.id}
                 className={`rounded-2xl border p-5 relative ${
-                  tpl.tier === 'agency'
+                  tpl.tier === 'scale'
                     ? 'border-amber-400/30 bg-gradient-to-b from-amber-400/[0.08] to-transparent'
                     : 'border-white/10 bg-white/[0.03]'
                 }`}
               >
                 {tpl.tier !== 'free' && (
                   <span className="absolute top-4 right-4 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-full px-2 py-0.5">
-                    {tpl.tier === 'agency' && <Crown className="w-2.5 h-2.5" />}
+                    {tpl.tier === 'scale' && <Crown className="w-2.5 h-2.5" />}
                     {tpl.tier}
                   </span>
                 )}
 
                 <div className="aspect-[4/3] rounded-lg bg-black/40 border border-white/10 mb-4 overflow-hidden flex items-center justify-center">
-                  <TemplateThumb id={tpl.id} title={tpl.title} fallbackTier={tpl.tier as 'free' | 'pro' | 'agency'} />
+                  <TemplateThumb id={tpl.id} title={tpl.title} fallbackTier={tpl.tier} />
                 </div>
                 <h2 className="font-medium text-white mb-1 pr-14">{tpl.title}</h2>
                 <p className="text-xs text-gray-500">

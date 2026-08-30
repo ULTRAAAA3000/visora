@@ -1,19 +1,29 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Copy, Check, Loader2, ArrowLeft, Wallet, Landmark, PartyPopper } from 'lucide-react';
+import { X, Copy, Check, Loader2, ArrowLeft, Wallet, Landmark, PartyPopper, Zap } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
-import type { CreditPackage } from '../../lib/database.types';
+import type { CreditPackage, SubscriptionPlan } from '../../lib/database.types';
 import {
   fetchCreditPackages,
+  fetchSubscriptionPlans,
   fetchPaymentConfig,
   verifyCryptoPayment,
   requestBankInvoice,
   type CryptoNetwork,
   type PaymentConfig,
-  type BankInvoiceDetails,
+  type PurchaseDetails,
+  type PurchaseTarget,
 } from '../../lib/payments';
 
-type Step = 'package' | 'method' | 'crypto' | 'bank' | 'bank_invoice' | 'success';
+type Step = 'category' | 'package' | 'method' | 'crypto' | 'bank' | 'bank_invoice' | 'success';
+type Category = 'plan' | 'addon';
+
+interface Selected {
+  target: PurchaseTarget;
+  label: string;
+  credits: number;
+  priceUsd: number;
+}
 
 const NETWORK_LABEL: Record<CryptoNetwork, string> = { trc20: 'USDT · TRC20 (Tron)', bep20: 'USDT · BEP20 (BNB Chain)' };
 
@@ -43,13 +53,24 @@ function CopyField({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function BuyCreditsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function BuyCreditsModal({
+  open,
+  onClose,
+  initialCategory = 'category',
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Skip straight to 'plan' or 'addon' picking, instead of the category chooser. */
+  initialCategory?: Category | 'category';
+}) {
   const { profile, refreshProfile } = useAuth();
 
   const [step, setStep] = useState<Step>('package');
+  const [category, setCategory] = useState<Category>('plan');
+  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [packages, setPackages] = useState<CreditPackage[]>([]);
   const [packagesLoading, setPackagesLoading] = useState(true);
-  const [selectedPackage, setSelectedPackage] = useState<CreditPackage | null>(null);
+  const [selected, setSelected] = useState<Selected | null>(null);
 
   const [config, setConfig] = useState<PaymentConfig | null>(null);
   const [network, setNetwork] = useState<CryptoNetwork>('trc20');
@@ -61,16 +82,18 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
   const [billingEmail, setBillingEmail] = useState('');
   const [bankSubmitting, setBankSubmitting] = useState(false);
   const [bankError, setBankError] = useState<string | null>(null);
-  const [invoice, setInvoice] = useState<BankInvoiceDetails | null>(null);
+  const [invoice, setInvoice] = useState<PurchaseDetails | null>(null);
 
-  const [creditsAdded, setCreditsAdded] = useState(0);
+  const [successInfo, setSuccessInfo] = useState<{ credits: number; isPlan: boolean } | null>(null);
 
   // Reset to a clean first step every time the modal is (re)opened,
   // and seed the bank form with the account's own email.
   useEffect(() => {
     if (!open) return;
-    setStep('package');
-    setSelectedPackage(null);
+    const startingCategory = initialCategory === 'category' ? 'plan' : initialCategory;
+    setCategory(startingCategory);
+    setStep(initialCategory === 'category' ? 'category' : 'package');
+    setSelected(null);
     setTxHash('');
     setCryptoError(null);
     setBankError(null);
@@ -79,11 +102,14 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
     setBillingEmail(profile?.email ?? '');
 
     setPackagesLoading(true);
-    fetchCreditPackages()
-      .then(setPackages)
-      .catch((err) => console.error('Failed to load credit packages', err))
+    Promise.all([fetchSubscriptionPlans(), fetchCreditPackages()])
+      .then(([p, a]) => {
+        setPlans(p);
+        setPackages(a);
+      })
+      .catch((err) => console.error('Failed to load payment options', err))
       .finally(() => setPackagesLoading(false));
-  }, [open, profile?.email]);
+  }, [open, initialCategory, profile?.email]);
 
   // Wallet addresses only cost a request the moment someone actually
   // picks the crypto tab, not on every modal open.
@@ -96,22 +122,28 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
 
   if (!profile) return null;
 
+  const pickCategory = (c: Category) => {
+    setCategory(c);
+    setStep('package');
+  };
+
+  const handlePickPlan = (plan: SubscriptionPlan) => {
+    setSelected({ target: { plan_id: plan.id }, label: plan.name, credits: plan.credits, priceUsd: Number(plan.price_usd) });
+    setStep('method');
+  };
+
   const handlePickPackage = (pkg: CreditPackage) => {
-    setSelectedPackage(pkg);
+    setSelected({ target: { package_id: pkg.id }, label: pkg.name, credits: pkg.credits, priceUsd: Number(pkg.price_usd) });
     setStep('method');
   };
 
   const handleVerifyCrypto = async () => {
-    if (!selectedPackage || !txHash.trim()) return;
+    if (!selected || !txHash.trim()) return;
     setCryptoSubmitting(true);
     setCryptoError(null);
     try {
-      const result = await verifyCryptoPayment(profile.api_key, {
-        package_id: selectedPackage.id,
-        network,
-        tx_hash: txHash.trim(),
-      });
-      setCreditsAdded(result.credits_added);
+      const result = await verifyCryptoPayment(profile.api_key, selected.target, { network, tx_hash: txHash.trim() });
+      setSuccessInfo({ credits: result.credits, isPlan: result.product_type === 'plan' });
       setStep('success');
       await refreshProfile();
     } catch (err) {
@@ -122,12 +154,11 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
   };
 
   const handleRequestInvoice = async () => {
-    if (!selectedPackage || !billingName.trim() || !billingEmail.trim()) return;
+    if (!selected || !billingName.trim() || !billingEmail.trim()) return;
     setBankSubmitting(true);
     setBankError(null);
     try {
-      const details = await requestBankInvoice(profile.api_key, {
-        package_id: selectedPackage.id,
+      const details = await requestBankInvoice(profile.api_key, selected.target, {
         billing_name: billingName.trim(),
         billing_email: billingEmail.trim(),
       });
@@ -141,9 +172,12 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
   };
 
   const goBack = () => {
-    if (step === 'method') setStep('package');
+    if (step === 'package') setStep(initialCategory === 'category' ? 'category' : 'package');
+    else if (step === 'method') setStep('package');
     else if (step === 'crypto' || step === 'bank') setStep('method');
   };
+
+  const isPlanPurchase = selected ? 'plan_id' in selected.target : false;
 
   return (
     <AnimatePresence>
@@ -166,14 +200,15 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
             <div className="rounded-2xl border border-white/10 bg-[#0a0a0a] shadow-2xl overflow-hidden max-h-[80vh] flex flex-col">
               <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
                 <div className="flex items-center gap-2">
-                  {(step === 'method' || step === 'crypto' || step === 'bank') && (
+                  {step !== 'category' && step !== 'success' && !(step === 'package' && initialCategory !== 'category') && (
                     <button onClick={goBack} className="text-white/40 hover:text-white transition-colors" aria-label="Back">
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                   )}
                   <h2 className="text-sm font-medium text-white">
-                    {step === 'package' && 'Buy credits'}
-                    {step === 'method' && selectedPackage && `${selectedPackage.credits.toLocaleString('en-US')} credits — $${Number(selectedPackage.price_usd).toFixed(2)}`}
+                    {step === 'category' && 'Buy credits'}
+                    {step === 'package' && (category === 'plan' ? 'Choose a plan' : 'Choose a pack')}
+                    {step === 'method' && selected && `${selected.label} — $${selected.priceUsd.toFixed(2)}`}
                     {step === 'crypto' && 'Pay with USDT'}
                     {step === 'bank' && 'Bank transfer'}
                     {step === 'bank_invoice' && 'Transfer details'}
@@ -186,19 +221,79 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
               </div>
 
               <div className="px-5 py-5 overflow-y-auto">
-                {step === 'package' && (
+                {step === 'category' && (
                   <div className="space-y-2">
                     <p className="text-xs text-white/40 mb-3">
-                      Current balance: <span className="text-white">{(profile.credit_balance ?? 0).toLocaleString('en-US')} credits</span>. Credits are
-                      spent automatically once your monthly quota runs out.
+                      Current balance: <span className="text-white">{(profile.credits ?? 0).toLocaleString('en-US')} credits</span>.
+                      {profile.subscription_plan !== 'free' && profile.credits_reset_at && (
+                        <>
+                          {' '}
+                          {profile.subscription_plan.charAt(0).toUpperCase() + profile.subscription_plan.slice(1)} plan renews by{' '}
+                          {new Date(profile.credits_reset_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.
+                        </>
+                      )}
                     </p>
+                    <button
+                      onClick={() => pickCategory('plan')}
+                      className="w-full flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 hover:bg-white/[0.06] hover:border-white/20 transition-colors text-left"
+                    >
+                      <Zap className="w-4 h-4 text-white/60 shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-white">Subscribe to a plan</p>
+                        <p className="text-xs text-white/40">Growth or Scale — 30 days of credits, renew manually anytime</p>
+                      </div>
+                    </button>
+                    <button
+                      onClick={() => pickCategory('addon')}
+                      className="w-full flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 hover:bg-white/[0.06] hover:border-white/20 transition-colors text-left"
+                    >
+                      <Wallet className="w-4 h-4 text-white/60 shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-white">Buy a credit pack</p>
+                        <p className="text-xs text-white/40">One-time top-up, doesn't affect your plan or its renewal date</p>
+                      </div>
+                    </button>
+                  </div>
+                )}
+
+                {step === 'package' && category === 'plan' && (
+                  <div className="space-y-2">
+                    {packagesLoading && (
+                      <div className="flex items-center justify-center py-8 text-white/30">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      </div>
+                    )}
+                    {!packagesLoading && plans.length === 0 && (
+                      <p className="text-sm text-white/40 py-4">No plans are available right now.</p>
+                    )}
+                    {plans.map((plan) => (
+                      <button
+                        key={plan.id}
+                        onClick={() => handlePickPlan(plan)}
+                        className="w-full flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 hover:bg-white/[0.06] hover:border-white/20 transition-colors text-left"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-white">{plan.name}</p>
+                          <p className="text-xs text-white/40">{plan.credits.toLocaleString('en-US')} credits · {plan.duration_days} days</p>
+                        </div>
+                        <span className="text-sm font-medium text-white">${Number(plan.price_usd).toFixed(2)}</span>
+                      </button>
+                    ))}
+                    <p className="text-[11px] text-white/30 pt-1">
+                      No auto-renewal — this activates a fresh 30-day period starting now. Renew before it ends to avoid a gap.
+                    </p>
+                  </div>
+                )}
+
+                {step === 'package' && category === 'addon' && (
+                  <div className="space-y-2">
                     {packagesLoading && (
                       <div className="flex items-center justify-center py-8 text-white/30">
                         <Loader2 className="w-5 h-5 animate-spin" />
                       </div>
                     )}
                     {!packagesLoading && packages.length === 0 && (
-                      <p className="text-sm text-white/40 py-4">No credit packages are available right now.</p>
+                      <p className="text-sm text-white/40 py-4">No credit packs are available right now.</p>
                     )}
                     {packages.map((pkg) => (
                       <button
@@ -216,7 +311,7 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
                   </div>
                 )}
 
-                {step === 'method' && selectedPackage && (
+                {step === 'method' && selected && (
                   <div className="space-y-2">
                     <button
                       onClick={() => setStep('crypto')}
@@ -241,7 +336,7 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
                   </div>
                 )}
 
-                {step === 'crypto' && selectedPackage && (
+                {step === 'crypto' && selected && (
                   <div className="space-y-4">
                     <div className="flex gap-2">
                       {(Object.keys(NETWORK_LABEL) as CryptoNetwork[]).map((n) => (
@@ -268,7 +363,7 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
                     {config && (
                       <>
                         <CopyField
-                          label={`Send exactly $${Number(selectedPackage.price_usd).toFixed(2)} in ${NETWORK_LABEL[network]} to:`}
+                          label={`Send exactly $${selected.priceUsd.toFixed(2)} in ${NETWORK_LABEL[network]} to:`}
                           value={network === 'trc20' ? config.usdt_trc20_wallet : config.usdt_bep20_wallet}
                         />
                         <div>
@@ -297,7 +392,7 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
                   </div>
                 )}
 
-                {step === 'bank' && selectedPackage && (
+                {step === 'bank' && selected && (
                   <div className="space-y-3">
                     <div>
                       <label className="block text-[11px] text-white/40 mb-1">Full name (for the invoice)</label>
@@ -346,8 +441,10 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
                     <CopyField label="Bank address" value={invoice.bank_address} />
                     <p className="text-xs text-white/40">
                       Amount: <span className="text-white">${Number(invoice.amount_usd).toFixed(2)}</span> for{' '}
-                      <span className="text-white">{invoice.credits.toLocaleString('en-US')} credits</span>. We've also emailed these
-                      details to you — credits land automatically once the transfer clears.
+                      <span className="text-white">
+                        {isPlanPurchase ? `the ${selected?.label} plan` : `${invoice.credits.toLocaleString('en-US')} credits`}
+                      </span>
+                      . We've also emailed these details to you — credits land automatically once the transfer clears.
                     </p>
                     <button
                       onClick={onClose}
@@ -358,11 +455,13 @@ export default function BuyCreditsModal({ open, onClose }: { open: boolean; onCl
                   </div>
                 )}
 
-                {step === 'success' && (
+                {step === 'success' && successInfo && (
                   <div className="flex flex-col items-center text-center py-4 gap-3">
                     <PartyPopper className="w-8 h-8 text-white/80" />
                     <p className="text-sm text-white">
-                      +{creditsAdded.toLocaleString('en-US')} credits added to your account.
+                      {successInfo.isPlan
+                        ? `Plan activated — ${successInfo.credits.toLocaleString('en-US')} credits, 30 days.`
+                        : `+${successInfo.credits.toLocaleString('en-US')} credits added to your account.`}
                     </p>
                     <button
                       onClick={onClose}

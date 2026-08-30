@@ -6,10 +6,10 @@ import { supabase } from '../../lib/supabase';
 import TemplateThumb from '../../components/TemplateThumb';
 import type { Template } from '../../lib/database.types';
 
-function isLocked(tier: Template['tier'], planTier: string | undefined) {
+function isLocked(tier: Template['tier'], subscriptionPlan: string | undefined) {
   if (tier === 'free') return false;
-  if (tier === 'pro') return planTier !== 'pro' && planTier !== 'agency';
-  return planTier !== 'agency'; // tier === 'agency'
+  if (tier === 'growth') return subscriptionPlan !== 'growth' && subscriptionPlan !== 'scale';
+  return subscriptionPlan !== 'scale'; // tier === 'scale'
 }
 
 export default function Templates() {
@@ -35,8 +35,8 @@ export default function Templates() {
         if (!isMounted) return;
         if (error) console.error(error);
         const all = data ?? [];
-        setAgencyPresets(all.filter((t) => t.is_preset && t.tier === 'agency'));
-        setPresets(all.filter((t) => t.is_preset && t.tier !== 'agency'));
+        setAgencyPresets(all.filter((t) => t.is_preset && t.tier === 'scale'));
+        setPresets(all.filter((t) => t.is_preset && t.tier !== 'scale'));
         setMyTemplates(all.filter((t) => !t.is_preset));
         setLoading(false);
       });
@@ -77,11 +77,9 @@ export default function Templates() {
   const handleUsePreset = async (preset: Template) => {
     if (!profile) return;
 
-    if (isLocked(preset.tier, profile.plan_tier)) {
-      const need = preset.tier === 'agency' ? 'Agency' : 'Pro';
-      alert(
-        `This is a ${need}-tier template. Upgrade your plan to use it — billing isn't wired up yet, so consider this a preview of what's coming.`
-      );
+    if (isLocked(preset.tier, profile.subscription_plan)) {
+      const need = preset.tier === 'scale' ? 'Scale' : 'Growth';
+      alert(`This is a ${need}-plan template. Subscribe to ${need} to use it.`);
       return;
     }
 
@@ -120,20 +118,20 @@ export default function Templates() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
-      {/* Agency Exclusive */}
+      {/* Scale Exclusive */}
       {agencyPresets.length > 0 && (
         <div className="mb-14">
           <div className="flex items-center gap-2 mb-1">
             <Crown className="w-4 h-4 text-amber-400" />
-            <h1 className="text-xl font-medium">Agency Exclusive</h1>
+            <h1 className="text-xl font-medium">Scale Exclusive</h1>
           </div>
           <p className="text-gray-400 text-sm mb-6">
-            Our most refined templates, reserved for the Agency plan.
+            Our most refined templates, reserved for the Scale plan.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {agencyPresets.map((tpl) => {
-              const locked = isLocked(tpl.tier, profile?.plan_tier);
+              const locked = isLocked(tpl.tier, profile?.subscription_plan);
               return (
                 <button
                   key={tpl.id}
@@ -143,11 +141,11 @@ export default function Templates() {
                 >
                   <span className="absolute top-4 right-4 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-full px-2 py-0.5">
                     {locked && <Lock className="w-2.5 h-2.5" />}
-                    Agency
+                    Scale
                   </span>
 
                   <div className="aspect-[4/3] rounded-lg bg-black/40 border border-amber-400/20 mb-4 overflow-hidden flex items-center justify-center">
-                    <TemplateThumb id={tpl.id} title={tpl.title} fallbackTier="agency" />
+                    <TemplateThumb id={tpl.id} title={tpl.title} fallbackTier="scale" />
                   </div>
                   <h2 className="font-medium mb-1 pr-14">{tpl.title}</h2>
                   <p className="text-xs text-gray-500">
@@ -175,7 +173,7 @@ export default function Templates() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {presets.map((tpl) => {
-            const locked = isLocked(tpl.tier, profile?.plan_tier);
+            const locked = isLocked(tpl.tier, profile?.subscription_plan);
             return (
               <button
                 key={tpl.id}
@@ -187,10 +185,10 @@ export default function Templates() {
                     : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
                 }`}
               >
-                {tpl.tier === 'pro' && (
+                {tpl.tier === 'growth' && (
                   <span className="absolute top-4 right-4 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-full px-2 py-0.5">
                     {locked && <Lock className="w-2.5 h-2.5" />}
-                    Pro
+                    Growth
                   </span>
                 )}
 

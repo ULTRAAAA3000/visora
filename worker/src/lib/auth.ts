@@ -12,7 +12,7 @@ interface AuthenticatedProfile {
   email: string;
   credits: number;
   subscription_plan: string;
-  subscription_status: string;
+  prepaid_status: string;
   webhook_url: string | null;
   webhook_secret: string | null;
   watermark_logo_key: string | null;
@@ -28,7 +28,7 @@ export const RENDER_COST = 1;
 
 /**
  * Validates the `Authorization: Bearer VISORA_LIVE_KEY_...` header and
- * enforces the prepaid-credits model (see migration 0027): looks the
+ * enforces the prepaid-credits model (migration 0032+), looks the
  * profile up via `get_profile_for_api_key`, which also expires a stale
  * paid subscription back to Free right there if `credits_reset_at` has
  * passed — the "check on every request" requirement, done inline
@@ -64,7 +64,7 @@ export async function authenticate(request: Request, supabase: SupabaseClient): 
         {
           success: false,
           error:
-            profile.subscription_status === 'expired'
+            profile.prepaid_status === 'expired'
               ? 'Your subscription has expired. Renew your plan or buy credits to continue.'
               : 'Not enough credits. Buy credits or upgrade your plan to continue.',
         },

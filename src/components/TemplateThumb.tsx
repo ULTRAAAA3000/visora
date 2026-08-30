@@ -5,7 +5,7 @@ import { templatePreviewUrl } from '../lib/templatePreview';
 interface TemplateThumbProps {
   id: string;
   title: string;
-  fallbackTier?: 'free' | 'pro' | 'agency';
+  fallbackTier?: 'free' | 'growth' | 'scale';
 }
 
 /**
@@ -21,7 +21,7 @@ export default function TemplateThumb({ id, title, fallbackTier }: TemplateThumb
   const [failed, setFailed] = useState(false);
 
   if (!url || failed) {
-    return fallbackTier === 'agency' ? (
+    return fallbackTier === 'scale' ? (
       <Crown className="w-6 h-6 text-amber-400/60" />
     ) : (
       <FileCode2 className="w-6 h-6 text-gray-600" />

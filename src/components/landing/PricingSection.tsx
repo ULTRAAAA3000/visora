@@ -1,17 +1,16 @@
 import { Check, Minus, Crown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext';
-import { openCheckout, isCheckoutConfigured, type PaidPlan } from '../../lib/paddle';
 import FadeIn from './FadeIn';
 import { GhostButton } from './Buttons';
 
 /**
- * Feature-comparison pricing table, wired to real Paddle overlay
- * checkout for Pro/Agency (see src/lib/paddle.ts). Prices below
- * are the live numbers — keep in sync with the actual price IDs
- * in the Paddle dashboard and with QUOTA_BY_TIER in
- * worker/src/lib/billing.ts. Tiers mirror the real `plan_tier` values
- * templates are gated on ('free' | 'pro' | 'agency').
+ * Feature-comparison pricing table. There's no card auto-billing —
+ * Growth/Scale are prepaid 30-day periods paid by crypto or bank
+ * transfer (see BuyCreditsModal.tsx), renewed manually. Tiers mirror
+ * the real `subscription_plan` values templates are gated on
+ * ('free' | 'growth' | 'scale') — keep prices/credits in sync with
+ * subscription_plans in Supabase (migration 0027).
  */
 
 type Cell = { type: 'check' } | { type: 'dash' } | { type: 'text'; value: string };
@@ -19,8 +18,8 @@ type Cell = { type: 'check' } | { type: 'dash' } | { type: 'text'; value: string
 interface FeatureRow {
   name: string;
   free: Cell;
-  pro: Cell;
-  agency: Cell;
+  growth: Cell;
+  scale: Cell;
 }
 
 interface FeatureGroup {
@@ -32,25 +31,25 @@ const GROUPS: FeatureGroup[] = [
   {
     title: 'Usage',
     rows: [
-      { name: 'Renders / month', free: { type: 'text', value: '500' }, pro: { type: 'text', value: '20,000' }, agency: { type: 'text', value: '100,000' } },
-      { name: 'API keys', free: { type: 'text', value: '1' }, pro: { type: 'text', value: '5' }, agency: { type: 'text', value: 'Unlimited' } },
-      { name: 'Concurrent renders', free: { type: 'text', value: '1' }, pro: { type: 'text', value: '5' }, agency: { type: 'text', value: '20' } },
-      { name: 'Team seats', free: { type: 'text', value: '1' }, pro: { type: 'text', value: '3' }, agency: { type: 'text', value: 'Unlimited' } },
+      { name: 'Credits / 30 days', free: { type: 'text', value: '500' }, growth: { type: 'text', value: '10,000' }, scale: { type: 'text', value: '30,000' } },
+      { name: 'API keys', free: { type: 'text', value: '1' }, growth: { type: 'text', value: '5' }, scale: { type: 'text', value: 'Unlimited' } },
+      { name: 'Concurrent renders', free: { type: 'text', value: '1' }, growth: { type: 'text', value: '5' }, scale: { type: 'text', value: '20' } },
+      { name: 'Team seats', free: { type: 'text', value: '1' }, growth: { type: 'text', value: '3' }, scale: { type: 'text', value: 'Unlimited' } },
     ],
   },
   {
     title: 'Rendering & templates',
     rows: [
-      { name: 'Real Chromium rendering', free: { type: 'check' }, pro: { type: 'check' }, agency: { type: 'check' } },
-      { name: 'Custom HTML/Tailwind templates', free: { type: 'check' }, pro: { type: 'check' }, agency: { type: 'check' } },
-      { name: 'Preset template library', free: { type: 'text', value: 'Free presets' }, pro: { type: 'text', value: 'Free + Pro' }, agency: { type: 'text', value: 'All presets' } },
-      { name: 'Agency-exclusive templates', free: { type: 'dash' }, pro: { type: 'dash' }, agency: { type: 'check' } },
-      { name: 'Max resolution', free: { type: 'text', value: '1200×630' }, pro: { type: 'text', value: '4K' }, agency: { type: 'text', value: '4K' } },
-      { name: 'Custom font uploads', free: { type: 'dash' }, pro: { type: 'check' }, agency: { type: 'check' } },
-      { name: 'Output watermark', free: { type: 'text', value: 'Visora badge' }, pro: { type: 'text', value: 'None' }, agency: { type: 'text', value: 'None' } },
-      { name: 'Webhook delivery', free: { type: 'dash' }, pro: { type: 'check' }, agency: { type: 'check' } },
-      { name: 'Priority render queue', free: { type: 'dash' }, pro: { type: 'dash' }, agency: { type: 'check' } },
-      { name: 'Support', free: { type: 'text', value: 'Community' }, pro: { type: 'text', value: 'Email' }, agency: { type: 'text', value: 'Priority + Slack' } },
+      { name: 'Real Chromium rendering', free: { type: 'check' }, growth: { type: 'check' }, scale: { type: 'check' } },
+      { name: 'Custom HTML/Tailwind templates', free: { type: 'check' }, growth: { type: 'check' }, scale: { type: 'check' } },
+      { name: 'Preset template library', free: { type: 'text', value: 'Free presets' }, growth: { type: 'text', value: 'Free + Growth' }, scale: { type: 'text', value: 'All presets' } },
+      { name: 'Scale-exclusive templates', free: { type: 'dash' }, growth: { type: 'dash' }, scale: { type: 'check' } },
+      { name: 'Max resolution', free: { type: 'text', value: '1200×630' }, growth: { type: 'text', value: '4K' }, scale: { type: 'text', value: '4K' } },
+      { name: 'Custom font uploads', free: { type: 'dash' }, growth: { type: 'check' }, scale: { type: 'check' } },
+      { name: 'Output watermark', free: { type: 'text', value: 'Visora badge' }, growth: { type: 'text', value: 'None' }, scale: { type: 'text', value: 'None' } },
+      { name: 'Webhook delivery', free: { type: 'dash' }, growth: { type: 'check' }, scale: { type: 'check' } },
+      { name: 'Priority render queue', free: { type: 'dash' }, growth: { type: 'dash' }, scale: { type: 'check' } },
+      { name: 'Support', free: { type: 'text', value: 'Community' }, growth: { type: 'text', value: 'Email' }, scale: { type: 'text', value: 'Priority + Slack' } },
     ],
   },
 ];
@@ -76,7 +75,7 @@ const Cell = ({ cell }: { cell: Cell }) => {
 };
 
 interface PlanColumn {
-  key: 'free' | 'pro' | 'agency';
+  key: 'free' | 'growth' | 'scale';
   name: string;
   price: string;
   cadence: string;
@@ -86,13 +85,13 @@ interface PlanColumn {
 
 const PLANS: PlanColumn[] = [
   { key: 'free', name: 'Free', price: '$0', cadence: 'forever', cta: 'Get your API key' },
-  { key: 'pro', name: 'Pro', price: '$19', cadence: '/ month', cta: 'Start on Pro', featured: true },
-  { key: 'agency', name: 'Agency', price: '$49', cadence: '/ month', cta: 'Start on Agency' },
+  { key: 'growth', name: 'Growth', price: '$20', cadence: '/ 30 days', cta: 'Start on Growth', featured: true },
+  { key: 'scale', name: 'Scale', price: '$50', cadence: '/ 30 days', cta: 'Start on Scale' },
 ];
 
 export default function PricingSection() {
   const navigate = useNavigate();
-  const { session, user } = useAuth();
+  const { session } = useAuth();
 
   const handleSelect = (plan: PlanColumn['key']) => {
     if (plan === 'free') {
@@ -100,15 +99,12 @@ export default function PricingSection() {
       return;
     }
 
-    if (session && user?.email) {
-      openCheckout(plan as PaidPlan, { id: user.id, email: user.email });
-      return;
-    }
-
-    // Not logged in yet — sign up first, then Overview auto-resumes this
-    // checkout once the fresh profile exists (see Overview.tsx).
+    // No card checkout — Growth/Scale are paid by crypto or bank
+    // transfer, picked from the dashboard's Buy Credits modal. Not
+    // logged in yet gets a flag Overview.tsx picks up once the fresh
+    // profile exists, so the modal opens right where they left off.
     localStorage.setItem('visora_pending_plan', plan);
-    navigate('/signup');
+    navigate(session ? '/dashboard' : '/signup');
   };
 
   return (
@@ -123,7 +119,7 @@ export default function PricingSection() {
       </FadeIn>
       <FadeIn delay={0.1}>
         <p className="text-center text-[#D7E2EA]/80 font-medium mb-16 sm:mb-20 max-w-lg mx-auto" style={{ fontSize: 'clamp(0.9rem, 1.6vw, 1.1rem)' }}>
-          Start free, scale to a plan that matches your render volume. No surprise overages.
+          Start free, scale to a plan that matches your render volume. Prepaid, no auto-renewal — pay by crypto or bank transfer, renew whenever you want.
         </p>
       </FadeIn>
 
@@ -146,7 +142,7 @@ export default function PricingSection() {
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      {plan.key === 'agency' && <Crown className="w-4 h-4 text-white/80" />}
+                      {plan.key === 'scale' && <Crown className="w-4 h-4 text-white/80" />}
                       <span className="text-base font-semibold text-white">{plan.name}</span>
                     </div>
                     <div className="flex items-baseline gap-1">
@@ -156,9 +152,6 @@ export default function PricingSection() {
                     <GhostButton onClick={() => handleSelect(plan.key)} className="w-full text-xs sm:text-sm justify-center">
                       {plan.cta}
                     </GhostButton>
-                    {plan.key !== 'free' && !isCheckoutConfigured(plan.key as PaidPlan) && (
-                      <span className="text-[10px] text-[#D7E2EA]/40">Checkout coming soon</span>
-                    )}
                   </div>
                 </div>
               </FadeIn>
@@ -180,8 +173,8 @@ export default function PricingSection() {
                     >
                       <span className="text-sm text-[#D7E2EA]/95 font-medium pr-4">{row.name}</span>
                       <Cell cell={row.free} />
-                      <Cell cell={row.pro} />
-                      <Cell cell={row.agency} />
+                      <Cell cell={row.growth} />
+                      <Cell cell={row.scale} />
                     </div>
                   ))}
                 </div>

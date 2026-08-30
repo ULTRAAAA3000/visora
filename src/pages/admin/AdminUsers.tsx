@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, ShieldCheck, RotateCcw } from 'lucide-react';
+import { Search, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/AuthContext';
 import type { Profile } from '../../lib/database.types';
 
-type Row = Pick<Profile, 'id' | 'email' | 'plan_tier' | 'monthly_quota' | 'usage_this_month' | 'is_admin' | 'created_at'>;
+type Row = Pick<
+  Profile,
+  'id' | 'email' | 'subscription_plan' | 'credits' | 'prepaid_status' | 'credits_reset_at' | 'is_admin' | 'created_at'
+>;
 
-const PLAN_TIERS: Profile['plan_tier'][] = ['free', 'starter', 'pro', 'agency'];
+const PLANS: Profile['subscription_plan'][] = ['free', 'growth', 'scale'];
 
 export default function AdminUsers() {
   const { profile: currentAdmin } = useAuth();
@@ -15,6 +18,7 @@ export default function AdminUsers() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [planError, setPlanError] = useState<string | null>(null);
 
   useEffect(() => {
     load();
@@ -23,14 +27,9 @@ export default function AdminUsers() {
   async function load() {
     setLoading(true);
     setLoadError(null);
-    // NOTE: deliberately not selecting subscription_status here — that
-    // column ships with the Paddle billing migration (0015), which is
-    // being held back while billing is reworked. Selecting a column
-    // that doesn't exist yet fails the whole query (empty table, no
-    // visible error) rather than just that one field.
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, email, plan_tier, monthly_quota, usage_this_month, is_admin, created_at')
+      .select('id, email, subscription_plan, credits, prepaid_status, credits_reset_at, is_admin, created_at')
       .order('created_at', { ascending: false });
     if (error) {
       console.error('Failed to load users', error);
@@ -47,11 +46,33 @@ export default function AdminUsers() {
     return rows.filter((r) => r.email.toLowerCase().includes(q));
   }, [rows, query]);
 
-  async function updatePlan(id: string, plan_tier: Profile['plan_tier']) {
+  // Goes through admin_activate_subscription (migration 0030) rather
+  // than a direct .update() — credits/subscription_plan/etc. are
+  // column-privilege-locked against direct writes from `authenticated`
+  // on purpose (see that migration), so every plan change has to flow
+  // through the same audited path real payments use, logging to
+  // credit_transactions instead of silently overwriting a number.
+  async function changePlan(id: string, plan: Profile['subscription_plan']) {
     setSavingId(id);
-    const quota = { free: 500, starter: 2000, pro: 10000, agency: 50000 }[plan_tier];
-    const { error } = await supabase.from('profiles').update({ plan_tier, monthly_quota: quota }).eq('id', id);
-    if (!error) setRows((rs) => rs.map((r) => (r.id === id ? { ...r, plan_tier, monthly_quota: quota } : r)));
+    setPlanError(null);
+    const { data, error } = await supabase.rpc('admin_activate_subscription', {
+      p_user_id: id,
+      p_plan: plan,
+      p_duration_days: 30,
+    });
+    if (error) {
+      console.error('admin_activate_subscription failed', error);
+      setPlanError(error.message);
+    } else {
+      const result = Array.isArray(data) ? data[0] : data;
+      setRows((rs) =>
+        rs.map((r) =>
+          r.id === id
+            ? { ...r, subscription_plan: plan, credits: result.credits, prepaid_status: 'active', credits_reset_at: result.credits_reset_at }
+            : r
+        )
+      );
+    }
     setSavingId(null);
   }
 
@@ -62,13 +83,6 @@ export default function AdminUsers() {
     setSavingId(id);
     const { error } = await supabase.from('profiles').update({ is_admin: next }).eq('id', id);
     if (!error) setRows((rs) => rs.map((r) => (r.id === id ? { ...r, is_admin: next } : r)));
-    setSavingId(null);
-  }
-
-  async function resetUsage(id: string) {
-    setSavingId(id);
-    const { error } = await supabase.from('profiles').update({ usage_this_month: 0 }).eq('id', id);
-    if (!error) setRows((rs) => rs.map((r) => (r.id === id ? { ...r, usage_this_month: 0 } : r)));
     setSavingId(null);
   }
 
@@ -87,9 +101,8 @@ export default function AdminUsers() {
         />
       </div>
 
-      {loadError && (
-        <p className="text-sm text-red-400 mb-4">Couldn't load users: {loadError}</p>
-      )}
+      {loadError && <p className="text-sm text-red-400 mb-4">Couldn't load users: {loadError}</p>}
+      {planError && <p className="text-sm text-red-400 mb-4">Couldn't change plan: {planError}</p>}
 
       {loading ? (
         <p className="text-gray-400 text-sm">Loading…</p>
@@ -100,11 +113,10 @@ export default function AdminUsers() {
               <tr className="border-b border-white/10 text-left text-gray-500 text-xs uppercase tracking-wide">
                 <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">Plan</th>
-                <th className="px-4 py-3 font-medium">Usage</th>
-                <th className="px-4 py-3 font-medium">Plan status</th>
+                <th className="px-4 py-3 font-medium">Credits</th>
+                <th className="px-4 py-3 font-medium">Renews / status</th>
                 <th className="px-4 py-3 font-medium">Admin</th>
                 <th className="px-4 py-3 font-medium">Joined</th>
-                <th className="px-4 py-3 font-medium"></th>
               </tr>
             </thead>
             <tbody>
@@ -113,23 +125,28 @@ export default function AdminUsers() {
                   <td className="px-4 py-3 text-gray-200 max-w-[220px] truncate">{r.email}</td>
                   <td className="px-4 py-3">
                     <select
-                      value={r.plan_tier}
+                      value={r.subscription_plan}
                       disabled={savingId === r.id}
-                      onChange={(e) => updatePlan(r.id, e.target.value as Profile['plan_tier'])}
+                      onChange={(e) => changePlan(r.id, e.target.value as Profile['subscription_plan'])}
                       className="bg-white/5 border border-white/10 rounded-md px-2 py-1 text-xs capitalize outline-none focus:border-white/30 disabled:opacity-50"
                     >
-                      {PLAN_TIERS.map((t) => (
-                        <option key={t} value={t} className="bg-black">
-                          {t}
+                      {PLANS.map((p) => (
+                        <option key={p} value={p} className="bg-black">
+                          {p}
                         </option>
                       ))}
                     </select>
+                    <p className="text-[10px] text-gray-600 mt-1">Grants a fresh 30-day period, effective now</p>
                   </td>
-                  <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
-                    {r.usage_this_month} / {r.monthly_quota}
-                  </td>
-                  <td className="px-4 py-3 text-gray-500 text-xs">
-                    {r.plan_tier === 'free' ? 'Free' : 'Paid'}
+                  <td className="px-4 py-3 text-gray-400 whitespace-nowrap">{r.credits.toLocaleString('en-US')}</td>
+                  <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
+                    {r.subscription_plan === 'free'
+                      ? '—'
+                      : r.prepaid_status === 'expired'
+                        ? 'Expired'
+                        : r.credits_reset_at
+                          ? new Date(r.credits_reset_at).toLocaleDateString()
+                          : '—'}
                   </td>
                   <td className="px-4 py-3">
                     <button
@@ -148,22 +165,11 @@ export default function AdminUsers() {
                   <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
                     {new Date(r.created_at).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3">
-                    <button
-                      onClick={() => resetUsage(r.id)}
-                      disabled={savingId === r.id || r.usage_this_month === 0}
-                      className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition-colors disabled:opacity-30"
-                      title="Reset usage_this_month to 0"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      Reset usage
-                    </button>
-                  </td>
                 </tr>
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-gray-600 text-sm">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-600 text-sm">
                     No users match "{query}".
                   </td>
                 </tr>

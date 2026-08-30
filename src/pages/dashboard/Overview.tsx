@@ -1,21 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Copy, Check, RefreshCw, Crown, Webhook, Send, Lock, Coins } from 'lucide-react';
+import { Copy, Check, RefreshCw, Webhook, Send, Lock, Coins, Zap } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { generateApiKey, generateWebhookSecret } from '../../lib/apiKey';
-import { openCheckout, isCheckoutConfigured, type PaidPlan } from '../../lib/paddle';
 import BuyCreditsModal from '../../components/dashboard/BuyCreditsModal';
 import WatermarkSettings from '../../components/dashboard/WatermarkSettings';
 
-const PLAN_LABEL: Record<string, string> = { free: 'Free', starter: 'Starter', pro: 'Pro', agency: 'Agency' };
-const WEBHOOK_PLANS = new Set(['pro', 'agency']);
+const PLAN_LABEL: Record<string, string> = { free: 'Free', growth: 'Growth', scale: 'Scale' };
+const WEBHOOK_PLANS = new Set(['growth', 'scale']);
 
 export default function Overview() {
-  const { user, profile, refreshProfile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const [copied, setCopied] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [upgrading, setUpgrading] = useState<PaidPlan | null>(null);
   const [webhookUrlInput, setWebhookUrlInput] = useState('');
   const [webhookSaving, setWebhookSaving] = useState(false);
   const [webhookSaved, setWebhookSaved] = useState(false);
@@ -29,22 +27,29 @@ export default function Overview() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordChanged, setPasswordChanged] = useState(false);
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false);
+  const [buyCreditsCategory, setBuyCreditsCategory] = useState<'plan' | 'addon' | 'category'>('category');
 
   useEffect(() => {
     setWebhookUrlInput(profile?.webhook_url ?? '');
   }, [profile?.webhook_url]);
 
-  // Someone who picked Pro/Agency on the landing page before having an
+  // Someone who picked Growth/Scale on the landing page before having an
   // account gets sent to sign up first (see PricingSection.tsx); once
-  // their profile exists here, pick the checkout back up automatically.
-  useEffect(() => {
-    if (!user?.email || !profile) return;
-    const pending = localStorage.getItem('visora_pending_plan');
-    if (pending !== 'pro' && pending !== 'agency') return;
+  // their profile exists here, pick the Buy Credits modal back up
+  // automatically instead of losing that intent.
+  const openBuyCredits = (category: 'plan' | 'addon' | 'category' = 'category') => {
+    setBuyCreditsCategory(category);
+    setBuyCreditsOpen(true);
+  };
 
+  useEffect(() => {
+    if (!profile) return;
+    const pending = localStorage.getItem('visora_pending_plan');
+    if (pending !== 'growth' && pending !== 'scale') return;
     localStorage.removeItem('visora_pending_plan');
-    openCheckout(pending, { id: user.id, email: user.email }, refreshProfile);
-  }, [user, profile, refreshProfile]);
+    openBuyCredits('plan');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
 
   if (!profile) {
     return (
@@ -53,17 +58,6 @@ export default function Overview() {
       </div>
     );
   }
-
-  const usagePct = Math.min(100, Math.round((profile.usage_this_month / profile.monthly_quota) * 100));
-
-  const handleUpgrade = (plan: PaidPlan) => {
-    if (!user?.email) return;
-    setUpgrading(plan);
-    openCheckout(plan, { id: user.id, email: user.email }, () => {
-      refreshProfile();
-      setUpgrading(null);
-    });
-  };
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(profile.api_key);
@@ -176,7 +170,7 @@ export default function Overview() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl">
       <h1 className="text-2xl font-medium mb-1">Overview</h1>
       <p className="text-gray-400 text-sm mb-8">
-        Plan: <span className="text-white capitalize">{profile.plan_tier}</span>
+        Plan: <span className="text-white">{PLAN_LABEL[profile.subscription_plan] ?? profile.subscription_plan}</span>
       </p>
 
       <section data-tour="api-key" className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 mb-6">
@@ -206,71 +200,45 @@ export default function Overview() {
       </section>
 
       <section data-tour="usage" className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 mb-6">
-        <h2 className="text-sm font-medium text-gray-300 mb-3">Monthly usage</h2>
-        <div className="flex items-baseline justify-between mb-2">
-          <span className="text-2xl font-medium">{profile.usage_this_month}</span>
-          <span className="text-sm text-gray-400">/ {profile.monthly_quota} renders</span>
-        </div>
-        <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-          <div
-            className="h-full bg-white rounded-full transition-all"
-            style={{ width: `${usagePct}%` }}
-          />
+        <div className="flex items-center justify-between mb-1">
+          <h2 className="text-sm font-medium text-gray-300">Credits</h2>
+          <span className="text-xs text-white">{PLAN_LABEL[profile.subscription_plan] ?? profile.subscription_plan} plan</span>
         </div>
 
-        <div className="flex items-center justify-between mt-5 pt-5 border-t border-white/10">
-          <div className="flex items-center gap-2">
-            <Coins className="w-3.5 h-3.5 text-amber-300/70" />
-            <div>
-              <p className="text-sm text-white">{(profile.credit_balance ?? 0).toLocaleString('en-US')} credits</p>
-              <p className="text-[11px] text-gray-500">Used automatically once monthly renders run out</p>
-            </div>
-          </div>
+        <div className="flex items-baseline gap-2 mt-3 mb-1">
+          <Coins className="w-4 h-4 text-amber-300/70" />
+          <span className="text-2xl font-medium">{profile.credits.toLocaleString('en-US')}</span>
+          <span className="text-sm text-gray-400">credits remaining</span>
+        </div>
+
+        {profile.subscription_plan === 'free' ? (
+          <p className="text-xs text-gray-500 mt-3">Free plan — 500 credits, no expiration. Subscribe to Growth or Scale for more.</p>
+        ) : profile.prepaid_status === 'expired' ? (
+          <p className="text-xs text-amber-400/80 mt-3">Your plan has expired and reset to Free. Renew to get your credits back.</p>
+        ) : (
+          profile.credits_reset_at && (
+            <p className="text-xs text-gray-500 mt-3">
+              Renew by {new Date(profile.credits_reset_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} to
+              avoid a gap — there's no auto-renewal, this is a prepaid 30-day period.
+            </p>
+          )
+        )}
+
+        <div className="flex flex-wrap gap-3 mt-5 pt-5 border-t border-white/10">
           <button
-            onClick={() => setBuyCreditsOpen(true)}
-            className="shrink-0 liquid-glass rounded-lg font-medium px-3.5 py-2 text-xs hover:bg-white/10 transition-colors"
+            onClick={() => openBuyCredits('plan')}
+            className="flex items-center gap-2 bg-white text-black rounded-lg font-medium px-4 py-2 text-sm hover:bg-gray-200 transition-colors"
           >
-            Buy credits
+            <Zap className="w-3.5 h-3.5" />
+            {profile.subscription_plan === 'free' ? 'Subscribe to a plan' : 'Renew plan'}
+          </button>
+          <button
+            onClick={() => openBuyCredits('addon')}
+            className="flex items-center gap-2 liquid-glass rounded-lg font-medium px-4 py-2 text-sm hover:bg-white/10 transition-colors"
+          >
+            Buy a credit pack
           </button>
         </div>
-      </section>
-
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <div className="flex items-center justify-between mb-1">
-          <h2 className="text-sm font-medium text-gray-300">Billing</h2>
-          <span className="text-xs text-white capitalize">{PLAN_LABEL[profile.plan_tier] ?? profile.plan_tier}</span>
-        </div>
-        {profile.subscription_status === 'cancelled' && profile.plan_renews_at && (
-          <p className="text-xs text-amber-400/80 mb-4">
-            Cancels on {new Date(profile.plan_renews_at).toLocaleDateString()} — you'll keep {PLAN_LABEL[profile.plan_tier]} access until then.
-          </p>
-        )}
-        {profile.plan_tier === 'free' && <p className="text-xs text-gray-500 mb-4">Upgrade for more renders, no watermark, and priority rendering.</p>}
-
-        {profile.plan_tier !== 'agency' && (
-          <div className="flex flex-wrap gap-3">
-            {profile.plan_tier === 'free' && (
-              <button
-                onClick={() => handleUpgrade('pro')}
-                disabled={upgrading !== null || !isCheckoutConfigured('pro')}
-                className="flex items-center gap-2 bg-white text-black rounded-lg font-medium px-4 py-2 text-sm hover:bg-gray-200 transition-colors disabled:opacity-50"
-              >
-                {upgrading === 'pro' ? 'Opening checkout…' : 'Upgrade to Pro'}
-              </button>
-            )}
-            <button
-              onClick={() => handleUpgrade('agency')}
-              disabled={upgrading !== null || !isCheckoutConfigured('agency')}
-              className="flex items-center gap-2 liquid-glass rounded-lg font-medium px-4 py-2 text-sm hover:bg-white/10 transition-colors disabled:opacity-50"
-            >
-              <Crown className="w-3.5 h-3.5" />
-              {upgrading === 'agency' ? 'Opening checkout…' : 'Upgrade to Agency'}
-            </button>
-          </div>
-        )}
-        {!isCheckoutConfigured('pro') && !isCheckoutConfigured('agency') && (
-          <p className="text-[11px] text-gray-600 mt-3">Billing isn't fully configured yet.</p>
-        )}
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 mt-6">
@@ -279,9 +247,9 @@ export default function Overview() {
           <h2 className="text-sm font-medium text-gray-300">Webhooks</h2>
         </div>
 
-        {!WEBHOOK_PLANS.has(profile.plan_tier) ? (
+        {!WEBHOOK_PLANS.has(profile.subscription_plan) ? (
           <p className="text-xs text-gray-500">
-            Get notified the moment a render finishes instead of polling — available on Pro and Agency.
+            Get notified the moment a render finishes instead of polling — available on Growth and Scale.
           </p>
         ) : (
           <>
@@ -391,7 +359,7 @@ export default function Overview() {
         </form>
       </section>
 
-      <BuyCreditsModal open={buyCreditsOpen} onClose={() => setBuyCreditsOpen(false)} />
+      <BuyCreditsModal open={buyCreditsOpen} onClose={() => setBuyCreditsOpen(false)} initialCategory={buyCreditsCategory} />
     </div>
   );
 }
