@@ -2,7 +2,6 @@ import { createClient } from '@supabase/supabase-js';
 
 import { authenticate, authenticateBasic, json, RENDER_COST } from './lib/auth';
 import { handleCreateBankInvoice, runMonobankReconciliation } from './lib/bank-payments';
-import { handlePaddleWebhook } from './lib/billing';
 import { computeCacheKey } from './lib/cache';
 import { handleContact } from './lib/contact';
 import {
@@ -132,13 +131,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
       return handleTrack(request, supabase);
     }
 
-    if (request.method === 'POST' && url.pathname === '/webhooks/paddle') {
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-      return handlePaddleWebhook(request, env.PADDLE_WEBHOOK_SECRET, supabase);
-    }
-
-    // Hybrid payment infrastructure (credits, alongside Paddle
-    // subscriptions) — see lib/crypto-payments.ts and lib/bank-payments.ts.
+    // Prepaid credits infrastructure (no card auto-billing — bank
+    // transfer / crypto, manual renewal) — see lib/crypto-payments.ts,
+    // lib/bank-payments.ts, lib/subscriptions.ts.
     if (request.method === 'GET' && url.pathname === '/api/v1/payments/packages') {
       const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
       return handleListCreditPackages(supabase);

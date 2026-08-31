@@ -31,11 +31,9 @@ bucket_name = "visora-renders"
 # tighter than this without also batching/backing off in bank-payments.ts.
 [triggers]
 crons = ["*/5 * * * *"]
-
 # Secrets — do NOT put these here. Set them with:
 #   npx wrangler secret put SUPABASE_URL
 #   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-#   npx wrangler secret put PADDLE_WEBHOOK_SECRET
 #   npx wrangler secret put RESEND_API_KEY        (optional)
 #   npx wrangler secret put TELEGRAM_BOT_TOKEN     (optional)
 #   npx wrangler secret put TELEGRAM_ADMIN_CHAT_ID (optional)
@@ -52,16 +50,6 @@ crons = ["*/5 * * * *"]
 #   npx wrangler secret put MONO_TAX_ID
 #   npx wrangler secret put ADMIN_API_SECRET
 #   npx wrangler secret put CRYPTO_WEBHOOK_SECRET
-#
-# PADDLE_WEBHOOK_SECRET is the "Secret key" Paddle generates when you
-# create the notification destination: Paddle Dashboard -> Developer
-# Tools -> Notifications -> Add destination, URL =
-# https://api.visor-a.com/webhooks/paddle, type = webhook, events =
-# subscription.created, subscription.updated, subscription.activated,
-# subscription.canceled, subscription.paused, subscription.resumed,
-# subscription.trialing. (Do this once in Sandbox while testing, then
-# again in Live/production — Paddle keeps the two fully separate, with
-# separate secrets, price IDs, and API keys.)
 #
 # RESEND_API_KEY is optional — the contact form and payment receipt
 # emails work without it (payment state still lands in Supabase). Set

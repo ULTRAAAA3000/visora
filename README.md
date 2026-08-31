@@ -10,10 +10,12 @@ Chromium instead of an AI model guessing at pixels.
 - ✅ **Phase 2** — Supabase schema + render engine (`supabase/`, `worker/`)
 - ✅ **Phase 3** — Dashboard: auth, API key, template editor with live preview
 - ✅ Fully TypeScript (frontend + Worker) — see "Type safety" below
-- ⬜ Phase 4 — CI/CD & production deployment polish; billing code is wired
-  (Paddle overlay checkout + webhook, see `worker/src/lib/billing.ts`)
-  but inactive until the Pro/Agency prices exist in Paddle and their env vars/secret
-  are set — see `.env.example` and `worker/wrangler.toml`
+- ⬜ Phase 4 — CI/CD & production deployment polish
+- ✅ Billing — self-hosted, no third-party payment processor: prepaid
+  30-day plans (Growth/Scale) and one-time credit top-ups, paid by bank
+  transfer (Monobank reconciliation) or direct on-chain USDT
+  (TRC20/BEP20). See `worker/src/lib/{crypto-payments,bank-payments,
+  subscriptions}.ts` and `src/components/dashboard/BuyCreditsModal.tsx`.
 
 ## Architecture (all on Cloudflare)
 

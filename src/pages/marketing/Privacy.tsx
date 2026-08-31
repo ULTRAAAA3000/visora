@@ -15,7 +15,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function Privacy() {
   usePageMeta({
     title: 'Privacy Policy',
-    description: 'What data Visora collects, which third parties process it (Supabase, Cloudflare, our payment provider), and how to exercise your rights.',
+    description: 'What data Visora collects, which third parties process it (Supabase, Cloudflare, Monobank), and how to exercise your rights.',
     path: '/privacy',
   });
 
@@ -54,12 +54,15 @@ export default function Privacy() {
           </p>
           <p>
             <strong className="text-white">Usage data:</strong> render counts, timestamps, and status codes,
-            used to enforce your plan's monthly quota and for our own debugging.
+            used to enforce your plan's credit balance and for our own debugging.
           </p>
           <p>
-            <strong className="text-white">Payment data:</strong> if you're on a paid plan, our payment
-            provider handles your card details directly — we never see or store full card numbers. We
-            use Paddle, who also acts as merchant of record for the transaction.
+            <strong className="text-white">Payment data:</strong> we don't use a third-party card processor.
+            Bank transfers are matched via our own Monobank account statement; crypto payments are verified
+            by looking up the transaction hash you submit on the public TRON/BSC blockchain. We never see or
+            store card numbers, because none are involved — we only see what's on the blockchain itself
+            (public regardless) or what your bank sends us for reconciliation (sender name, amount, reference
+            code).
           </p>
         </Section>
 
@@ -74,8 +77,13 @@ export default function Privacy() {
               Browser Rendering), and image storage (R2)
             </li>
             <li>
-              <strong className="text-white">Paddle</strong> — payment processing for paid plans (also acts as
-              merchant of record)
+              <strong className="text-white">Monobank</strong> — bank transfer reconciliation for plan/credit
+              purchases paid by bank transfer
+            </li>
+            <li>
+              <strong className="text-white">TronScan / BscScan</strong> — public blockchain explorers we
+              query to verify crypto payments (TRC20/BEP20 USDT); no account or personal data of yours is sent
+              to them beyond the transaction hash, which is already public on-chain
             </li>
           </ul>
           <p>

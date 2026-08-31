@@ -12,22 +12,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/**
- * Paddle (our merchant of record) reviews this page as part of seller
- * verification, and its own guidance is specific: a refund policy with
- * qualifiers ("except for abuse", "minus fees", "after usage review")
- * reads as a liability risk to them and gets bounced back for
- * revision, since Paddle — not us — eats the chargeback if a dispute
- * goes wrong. So the guarantee below is deliberately a clean, flat
- * statement with no carve-outs. The only real nuance (renewals aren't
- * separately guaranteed, cancel any time instead) is a standard
- * structural distinction, not a hidden qualifier on the guarantee
- * itself.
- */
 export default function RefundPolicy() {
   usePageMeta({
     title: 'Refund Policy',
-    description: '14-day money-back guarantee on your first payment for Visora Pro or Agency, no questions asked.',
+    description: '14-day money-back guarantee on your first plan purchase for Visora Growth or Scale, no questions asked.',
     path: '/refund',
   });
 
@@ -38,11 +26,11 @@ export default function RefundPolicy() {
       <div className="max-w-2xl mx-auto px-5 sm:px-8 md:px-10 pt-36 pb-24">
         <p className="text-xs uppercase tracking-widest text-white/40 mb-3">Legal</p>
         <h1 className="text-4xl font-bold text-white mb-3">Refund Policy</h1>
-        <p className="text-sm text-[#D7E2EA]/50 mb-14">Last updated: August 15, 2026. Applies to Visora Pro and Agency subscriptions.</p>
+        <p className="text-sm text-[#D7E2EA]/50 mb-14">Last updated: August 30, 2026. Applies to Visora Growth and Scale plan purchases.</p>
 
         <Section title="14-day money-back guarantee">
           <p>
-            If you're not satisfied with Visora within 14 days of your first payment for Pro or Agency, contact us
+            If you're not satisfied with Visora within 14 days of your first Growth or Scale purchase, contact us
             at{' '}
             <a href="mailto:visora.image@gmail.com" className="text-white underline underline-offset-2">
               visora.image@gmail.com
@@ -57,18 +45,23 @@ export default function RefundPolicy() {
 
         <Section title="How it works">
           <ul className="list-disc pl-5 space-y-2">
-            <li>The guarantee covers your first payment on a new subscription to a paid plan.</li>
+            <li>The guarantee covers your first purchase of a paid plan.</li>
             <li>Request it within 14 days of that payment — we'll refund it in full.</li>
-            <li>Refunds are issued to your original payment method and typically appear within 5–10 business days, depending on your bank or card provider.</li>
+            <li>
+              Refunds are sent back the same way you paid: a bank transfer to the account it came from, or USDT
+              to the wallet address it was sent from. There's no card processor in the loop, so how quickly it
+              lands depends on your bank or the network — typically same-day for crypto, a few business days for
+              bank transfers.
+            </li>
           </ul>
         </Section>
 
-        <Section title="Renewals and cancelling">
+        <Section title="Plan renewals">
           <p>
-            Later monthly renewal payments aren't covered by the guarantee above, but you can cancel your
-            subscription at any time from your dashboard. Cancelling stops future renewals — it takes effect at
-            the end of your current billing period, so you keep access until then and are never charged again
-            after that.
+            Visora's paid plans are prepaid, not auto-billed — there's no card on file and nothing renews on its
+            own. A plan simply lasts 30 days from purchase; if you don't renew, it reverts to the Free plan on its
+            own with no charge and nothing to cancel. Because there's no recurring charge, later renewal payments
+            aren't covered by the guarantee above, but there's also nothing to remember to cancel.
           </p>
         </Section>
 
@@ -78,15 +71,8 @@ export default function RefundPolicy() {
 
         <Section title="Who processes your refund">
           <p>
-            Payments for Visora are processed by{' '}
-            <a href="https://paddle.com" target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-2">
-              Paddle.com
-            </a>
-            , our merchant of record. Paddle handles the actual charge and refund on our behalf — see{' '}
-            <a href="https://paddle.net" target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-2">
-              paddle.net
-            </a>{' '}
-            for order support, and Paddle's own Buyer Terms &amp; Conditions for anything not covered here.
+            Visora handles payments and refunds directly — bank transfer and USDT (TRC20/BEP20), verified and
+            processed by us, with no third-party payment processor or merchant of record in between.
           </p>
         </Section>
 

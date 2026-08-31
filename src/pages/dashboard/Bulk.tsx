@@ -447,11 +447,10 @@ export default function Bulk() {
             </div>
           </div>
 
-          {profile && parsedRows.length > profile.monthly_quota - profile.usage_this_month && (
+          {profile && parsedRows.length > profile.credits && (
             <p className="text-xs text-amber-400/80 mt-3">
-              This batch of {parsedRows.length} may exceed your remaining monthly quota (
-              {Math.max(0, profile.monthly_quota - profile.usage_this_month)} renders left). Cached rows won't
-              count against it, but new ones will.
+              This batch of {parsedRows.length} may exceed your remaining credits ({Math.max(0, profile.credits)}{' '}
+              left). Cached rows won't count against it, but new ones will.
             </p>
           )}
 

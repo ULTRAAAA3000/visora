@@ -67,15 +67,16 @@ export default function Terms() {
           </p>
         </Section>
 
-        <Section title="5. Plans, billing, and cancellation">
+        <Section title="5. Plans, billing, and renewal">
           <p>
-            Paid plans renew automatically until cancelled. Cancelling stops future renewals, effective at the
-            end of your current billing period. See our{' '}
+            Paid plans (Growth, Scale) are prepaid, not auto-billed — there's no card on file and nothing
+            renews automatically. A plan lasts 30 days from purchase; if it isn't renewed before then, your
+            account reverts to the Free plan with no charge and nothing to cancel. We process payments
+            directly (bank transfer or crypto), with no third-party payment processor involved. See our{' '}
             <a href="/refund" className="text-white underline underline-offset-2">
               Refund Policy
             </a>{' '}
-            for the money-back guarantee on your first payment. Payments are processed by Paddle.com, our
-            merchant of record.
+            for the money-back guarantee on your first purchase.
           </p>
         </Section>
 

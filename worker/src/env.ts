@@ -3,7 +3,6 @@ export interface Env {
   RENDERS: R2Bucket;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
-  PADDLE_WEBHOOK_SECRET: string;
   // Optional — the contact form (and now the payment email receipts)
   // work (data still lands in Supabase / gets logged) with this unset.
   // Set it once a domain is verified in Resend.

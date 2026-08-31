@@ -6,7 +6,7 @@ import type { CreditPackage, SubscriptionPlan } from './database.types';
  * crypto-payments.ts + bank-payments.ts). Packages and plans are read
  * straight from Supabase (public SELECT policy, same as template_gallery)
  * — everything that actually moves money or credits goes through the
- * Worker's API, same split as paddle.ts vs. the rest of the dashboard.
+ * Worker's API.
  *
  * Uses the same VITE_RENDER_API_URL as the rest of the dashboard (see
  * Overview.tsx's webhook test button) — no new env var needed.
