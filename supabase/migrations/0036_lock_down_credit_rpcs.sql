@@ -79,8 +79,31 @@ GRANT EXECUTE ON FUNCTION public.admin_activate_subscription(UUID, TEXT, INT) TO
 -- already handled by the WITH CHECK, and admins legitimately update
 -- *other* users' is_admin via a direct .update() in AdminUsers.tsx —
 -- revoking it at the column level would break that.
-REVOKE UPDATE (
-  credits, subscription_plan, prepaid_status, credits_reset_at,
-  monthly_quota, usage_this_month, credit_balance, plan_tier,
-  paddle_customer_id, paddle_subscription_id, subscription_status, plan_renews_at
-) ON public.profiles FROM authenticated;
+--
+-- Built as a dynamic per-column loop rather than a single REVOKE
+-- UPDATE (col1, col2, ...) statement: Postgres has no "IF EXISTS" for
+-- column-level privileges, and REVOKE on a nonexistent column errors
+-- out the whole statement (and, since this file runs as one implicit
+-- transaction, would silently roll back everything else in it too).
+-- Some of these columns come from migration 0015 (Paddle) specifically
+-- — if that migration was never applied on this database, a flat
+-- REVOKE UPDATE (paddle_customer_id, ...) fails with "column ... does
+-- not exist" before touching anything. This skips whatever isn't there.
+DO $$
+DECLARE
+  col TEXT;
+  cols TEXT[] := ARRAY[
+    'credits', 'subscription_plan', 'prepaid_status', 'credits_reset_at',
+    'monthly_quota', 'usage_this_month', 'credit_balance', 'plan_tier',
+    'paddle_customer_id', 'paddle_subscription_id', 'subscription_status', 'plan_renews_at'
+  ];
+BEGIN
+  FOREACH col IN ARRAY cols LOOP
+    IF EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = col
+    ) THEN
+      EXECUTE format('REVOKE UPDATE (%I) ON public.profiles FROM authenticated', col);
+    END IF;
+  END LOOP;
+END $$;
