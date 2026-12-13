@@ -4,6 +4,7 @@ import { Plus, FileCode2, Sparkles, Lock, Crown } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
 import { supabase } from '../../lib/supabase';
 import TemplateThumb from '../../components/TemplateThumb';
+import AiTemplateGenerator from '../../components/dashboard/AiTemplateGenerator';
 import type { Template } from '../../lib/database.types';
 
 function isLocked(tier: Template['tier'], subscriptionPlan: string | undefined) {
@@ -118,6 +119,8 @@ export default function Templates() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl">
+      <AiTemplateGenerator />
+
       {/* Scale Exclusive */}
       {agencyPresets.length > 0 && (
         <div className="mb-14">

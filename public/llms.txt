@@ -19,6 +19,7 @@ Pricing (open beta): Free (500 credits per 30 days, 1 API key, Visora badge on i
 
 ## Use cases
 
+- [AI Template Generator](https://visor-a.com/ai-template-generator): Describe a certificate, banner or OG image in one sentence and get an editable template; render it via API or in bulk. AI is used only for the design step.
 - [HTML to Image API](https://visor-a.com/html-to-image-api): Render HTML/CSS/Tailwind to PNG or JPEG with one REST call.
 - [OG Image Generator](https://visor-a.com/og-image-generator): Automatic Open Graph images for every page.
 - [Bulk Certificate Generator](https://visor-a.com/certificate-generator): Certificates for every row of an Excel/CSV file, downloaded as a ZIP. No code.

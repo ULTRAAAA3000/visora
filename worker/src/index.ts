@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
+import { handleAiStatus, handleAiTemplate } from './lib/ai-template';
 import { authenticate, authenticateBasic, json, RENDER_COST } from './lib/auth';
 import { handleCreateBankInvoice, runMonobankReconciliation } from './lib/bank-payments';
 import { computeCacheKey } from './lib/cache';
@@ -111,6 +112,12 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
     if (request.method === 'GET' && url.pathname === '/api/v1/whoami') {
       return handleWhoami(request, env);
+    }
+
+    if (url.pathname === '/api/v1/ai/template') {
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+      if (request.method === 'POST') return handleAiTemplate(request, env, supabase);
+      if (request.method === 'GET') return handleAiStatus(request, supabase);
     }
 
     if (request.method === 'GET' && url.pathname === '/api/v1/templates') {

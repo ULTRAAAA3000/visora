@@ -11,6 +11,12 @@ interface Service {
 
 const SERVICES: Service[] = [
   {
+    number: '00',
+    name: 'AI Templates',
+    href: '/ai-template-generator',
+    description: 'Describe the design in a sentence and get an editable template — then render it once or a thousand times.',
+  },
+  {
     number: '01',
     name: 'OG Images',
     href: '/og-image-generator',

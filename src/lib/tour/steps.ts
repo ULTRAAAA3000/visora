@@ -48,6 +48,14 @@ export const TOUR_STEPS: TourStep[] = [
     placement: 'right',
   },
   {
+    id: 'ai-generator',
+    route: '/dashboard/templates',
+    target: '[data-tour="ai-generator"]',
+    title: 'Describe it, get a template',
+    body: 'Type what you need — "certificate for a Python course, navy and gold" — and AI builds an editable template with fields. After that, every render costs no AI at all.',
+    placement: 'bottom',
+  },
+  {
     id: 'preset-gallery',
     route: '/dashboard/templates',
     target: '[data-tour="preset-gallery"]',

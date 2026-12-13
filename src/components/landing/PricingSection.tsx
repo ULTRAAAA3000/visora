@@ -33,6 +33,7 @@ const GROUPS: FeatureGroup[] = [
     rows: [
       { name: 'Credits / 30 days', free: { type: 'text', value: '500' }, growth: { type: 'text', value: '10,000' }, scale: { type: 'text', value: '30,000' } },
       { name: 'API keys', free: { type: 'text', value: '1' }, growth: { type: 'text', value: '5' }, scale: { type: 'text', value: 'Unlimited' } },
+      { name: 'AI template generations / day', free: { type: 'text', value: '5' }, growth: { type: 'text', value: '30' }, scale: { type: 'text', value: '100' } },
       { name: 'Concurrent renders', free: { type: 'text', value: '1' }, growth: { type: 'text', value: '5' }, scale: { type: 'text', value: '20' } },
       { name: 'Team seats', free: { type: 'text', value: '1' }, growth: { type: 'text', value: '3' }, scale: { type: 'text', value: 'Unlimited' } },
     ],

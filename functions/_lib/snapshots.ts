@@ -86,7 +86,7 @@ ${SHARED_HEAD}
 <body>
   <main>
     <h1>Images your brand never gets wrong.</h1>
-    <p>Visora is an HTML to image API and bulk image generator. Turn HTML and Tailwind templates into OG images, product banners, and certificates — via one API call or from a CSV/Excel file — rendered by real Chromium, not a language model guessing at pixels. Now in open beta with a free plan.</p>
+    <p>Visora is an AI template generator and bulk image API. Describe a certificate, banner or OG image and get an editable template; render it pixel-perfect with real Chromium, via one API call or from a CSV/Excel file. Now in open beta with a free plan.</p>
     <ul>
       <li>&lt; 150ms renders</li>
       <li>Pixel-exact, every time</li>
@@ -98,6 +98,7 @@ ${SHARED_HEAD}
 
     <h2>What you can render</h2>
     <ul>
+      <li><strong><a href="/ai-template-generator">AI Templates</a></strong> — Describe the design in a sentence and get an editable template — then render it once or a thousand times.</li>
       <li><strong><a href="/og-image-generator">OG Images</a></strong> — Auto-generate social share images for every blog post, product page, or listing — pixel-exact every time.</li>
       <li><strong><a href="/product-banner-generator">Product Banners</a></strong> — E-commerce banners, discount tags, and marketing creatives rendered straight from your product data.</li>
       <li><strong><a href="/certificate-generator">Certificates &amp; Badges</a></strong> — Course completions, achievements, and credentials — issued as branded, verifiable images.</li>
@@ -173,6 +174,8 @@ ${SHARED_HEAD}
     <h2>Rate limits &amp; quota</h2>
     <p>Your plan's monthly render quota and current usage are visible on your dashboard. Requests past the quota return 429 until it resets or you upgrade.</p>
 
+    <h2>AI template generation</h2>
+    <p>POST https://api.visor-a.com/api/v1/ai/template with {"prompt": "..."} and your Bearer API key returns a ready-to-save template (HTML, size, default variables). AI only designs the template; rendering uses no AI and no render credits. Limits per UTC day: Free 5, Growth 30, Scale 100.</p>
     <h2>Webhooks</h2>
     <p>On Growth and Scale, set a webhook URL from your dashboard and Visora POSTs a <code>render.completed</code> event there on every render, signed with HMAC-SHA256 (<code>X-Visora-Signature</code> header) so you can verify it's really from Visora.</p>
 
