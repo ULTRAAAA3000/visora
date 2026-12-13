@@ -3,6 +3,7 @@ import { Send, Check } from 'lucide-react';
 import SiteHeader from '../../components/landing/SiteHeader';
 import Footer from '../../components/landing/Footer';
 import { usePageMeta } from '../../lib/usePageMeta';
+import { RENDER_API_BASE } from '../../lib/apiBase';
 
 const CONTACT_EMAIL = 'visora.image@gmail.com';
 
@@ -23,7 +24,7 @@ export default function Contact() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
 
-  const apiBase = import.meta.env.VITE_RENDER_API_URL;
+  const apiBase = RENDER_API_BASE;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -579,7 +579,7 @@ async function handleWatermarkLogo(userId: string, env: Env): Promise<Response> 
 }
 
 /**
- * Lets a Pro/Agency user fire a fake `webhook.test` event at their own
+ * Lets a Growth/Scale user fire a fake `webhook.test` event at their own
  * configured endpoint from the dashboard, so they can verify signature
  * verification and their handler's plumbing without needing to spend a
  * real render on it. Doesn't touch `credits` — this isn't a render.

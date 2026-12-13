@@ -191,7 +191,7 @@ export default function Docs() {
 
           <Section id="webhooks" title="Webhooks">
             <p>
-              On Pro and Agency, set a webhook URL from your{' '}
+              On Growth and Scale, set a webhook URL from your{' '}
               <a href="/dashboard" className="text-white underline underline-offset-2">
                 dashboard overview
               </a>{' '}

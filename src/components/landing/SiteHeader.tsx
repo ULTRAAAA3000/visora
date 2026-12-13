@@ -115,6 +115,12 @@ export default function SiteHeader({ transparentAtTop = true }: { transparentAtT
         <Link to="/" className="group block h-10 sm:h-12 md:h-14 relative transition-transform duration-300 hover:scale-105">
           <img src="/visora-logo.png" alt="Visora" className="h-full w-auto object-contain relative z-10" />
           <span className="absolute inset-0 rounded-full bg-white/0 group-hover:bg-white/10 blur-xl transition-all duration-500 -z-10 scale-150" />
+          <span
+            className="absolute -top-1 -right-10 sm:-right-12 z-20 text-[9px] sm:text-[10px] uppercase tracking-widest font-semibold bg-white text-black rounded-full px-2 py-0.5 whitespace-nowrap"
+            title="Visora is in open beta — free to use, feedback welcome"
+          >
+            Beta
+          </span>
         </Link>
 
         <nav className="hidden lg:flex items-center space-x-8">

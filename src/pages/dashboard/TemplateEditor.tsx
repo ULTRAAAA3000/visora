@@ -9,6 +9,7 @@ import { trackVisibilityDuringRender, shouldNotifyRenderComplete } from '../../l
 import type { AspectPreset } from '../../lib/aspectRatioPresets';
 import type { Template } from '../../lib/database.types';
 import { fillTemplate, extractVariableKeys, humanizeKey, type VariableValues } from '../../lib/template';
+import { RENDER_API_BASE } from '../../lib/apiBase';
 
 type View = 'fields' | 'html' | 'preview';
 
@@ -257,7 +258,7 @@ export default function TemplateEditor() {
 
   const renderWithValues = async (values: VariableValues) => {
     if (!id) return;
-    const apiBase = import.meta.env.VITE_RENDER_API_URL;
+    const apiBase = RENDER_API_BASE;
     if (!apiBase || !profile?.api_key) {
       setError('Render API is not configured — no preview image was generated.');
       return;
