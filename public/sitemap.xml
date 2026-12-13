@@ -1,64 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Public marketing/product pages only. /dashboard and /admin are
-  deliberately excluded — private, already Disallow'd in robots.txt.
-  Admin panel gets its own public-facing pages later; add here once
-  that happens.
+  Public pages only. /dashboard, /admin and auth pages are excluded and
+  served with X-Robots-Tag: noindex (functions/_middleware.ts).
+  Use-case pages come from USE_CASES in src/content/seo.ts: add new ones here too.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://visor-a.com/</loc>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://visor-a.com/ai-template-generator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://visor-a.com/html-to-image-api</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://visor-a.com/og-image-generator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://visor-a.com/certificate-generator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://visor-a.com/product-banner-generator</loc>
+    <lastmod>2026-12-13</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://visor-a.com/templates</loc>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://visor-a.com/docs</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://visor-a.com/guide</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://visor-a.com/about</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://visor-a.com/changelog</loc>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://visor-a.com/signup</loc>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://visor-a.com/contact</loc>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://visor-a.com/privacy</loc>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://visor-a.com/terms</loc>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://visor-a.com/refund</loc>
-    <changefreq>yearly</changefreq>
+    <lastmod>2026-12-13</lastmod>
     <priority>0.2</priority>
   </url>
 </urlset>

@@ -4,13 +4,10 @@ import { supabase } from '../lib/supabase';
 import { usePageMeta } from '../lib/usePageMeta';
 import Turnstile, { type TurnstileHandle } from '../components/Turnstile';
 import GoogleAuthButton from '../components/GoogleAuthButton';
+import { ROUTE_META } from '../content/seo';
 
 export default function Signup() {
-  usePageMeta({
-    title: 'Sign Up',
-    description: 'Create a free Visora account — 500 renders/month, no credit card required.',
-    path: '/signup',
-  });
+  usePageMeta({ ...ROUTE_META['/signup'], path: '/signup', suffix: false });
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

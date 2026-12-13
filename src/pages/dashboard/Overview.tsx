@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Copy, Check, RefreshCw, Webhook, Send, Lock, Coins, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Copy, Check, RefreshCw, Webhook, Send, Lock, Coins, Zap, Sparkles } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { generateApiKey, generateWebhookSecret } from '../../lib/apiKey';
@@ -172,6 +173,17 @@ export default function Overview() {
       <p className="text-gray-400 text-sm mb-8">
         Plan: <span className="text-white">{PLAN_LABEL[profile.subscription_plan] ?? profile.subscription_plan}</span>
       </p>
+
+      <Link
+        to="/dashboard/templates"
+        className="flex items-center gap-4 rounded-2xl border border-white/15 bg-gradient-to-r from-white/[0.07] to-transparent p-5 mb-6 hover:from-white/[0.11] transition-colors"
+      >
+        <Sparkles className="w-6 h-6 text-amber-300 shrink-0" />
+        <div>
+          <p className="font-medium">Create a template with AI</p>
+          <p className="text-sm text-gray-400">Describe a certificate, banner or OG image in a sentence — then render it in bulk.</p>
+        </div>
+      </Link>
 
       <section data-tour="api-key" className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 mb-6">
         <h2 className="text-sm font-medium text-gray-300 mb-3">API Key</h2>

@@ -1,6 +1,7 @@
 import SiteHeader from '../../components/landing/SiteHeader';
 import Footer from '../../components/landing/Footer';
 import { usePageMeta } from '../../lib/usePageMeta';
+import { ROUTE_META } from '../../content/seo';
 
 function CodeBlock({ children }: { children: string }) {
   return (
@@ -31,12 +32,7 @@ const TOC = [
 ];
 
 export default function Docs() {
-  usePageMeta({
-    title: 'API Documentation',
-    description:
-      'Full Visora API reference: authentication, the render endpoint, request/response shapes, error codes, rate limits, webhooks, and no-code integrations.',
-    path: '/docs',
-  });
+  usePageMeta({ ...ROUTE_META['/docs'], path: '/docs', suffix: false });
 
   return (
     <div className="bg-black min-h-screen">
@@ -186,6 +182,30 @@ export default function Docs() {
               . Once you hit the quota, requests return{' '}
               <code className="text-white">429 Monthly render quota exceeded</code> until it resets next month or
               you upgrade your plan.
+            </p>
+          </Section>
+
+          <Section id="ai-templates" title="AI template generation">
+            <p>
+              <code className="text-white">POST</code>{' '}
+              <code className="text-white">https://api.visor-a.com/api/v1/ai/template</code>
+            </p>
+            <p>
+              Send a short description and get back a ready-to-save template (HTML, size, default variables). AI
+              only designs the template; rendering it afterwards uses no AI. Same Bearer API key. Does not use render
+              credits. Limits per UTC day: Free 5, Growth 30, Scale 100.
+            </p>
+            <CodeBlock>{`curl -X POST https://api.visor-a.com/api/v1/ai/template \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "prompt": "Certificate for a Python course, navy and gold" }'`}</CodeBlock>
+            <p>
+              The response contains <code className="text-white">data.html_body</code>,{' '}
+              <code className="text-white">title</code>, <code className="text-white">category</code>,{' '}
+              <code className="text-white">width</code>, <code className="text-white">height</code>,{' '}
+              <code className="text-white">default_variables</code> and <code className="text-white">remaining</code>{' '}
+              (generations left today). <code className="text-white">GET</code> on the same path returns the
+              remaining count.
             </p>
           </Section>
 
