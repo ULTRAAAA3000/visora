@@ -44,6 +44,69 @@ const RENDER_EXAMPLE = `curl -X POST https://api.visor-a.com/api/v1/render \\
 
 export const USE_CASES: UseCase[] = [
   {
+    slug: 'ai-template-generator',
+    label: 'AI Template Generator',
+    meta: {
+      title: 'AI Template Generator for Certificates, Banners & OG Images | Visora',
+      description:
+        'Describe the image you need in one sentence and get an editable template with fields. Then render it pixel-perfect, in bulk from Excel/CSV, or via API. Free to try.',
+    },
+    eyebrow: 'AI template generator',
+    h1: 'Describe the image. Get a template you can render a thousand times.',
+    intro:
+      'Tell Visora what you need, for example "certificate for a Python course, navy and gold" or "sale banner with price and discount badge". AI designs an editable template with ready-made fields. After that, every render is exact and repeatable, because it is plain Chromium, not an image model.',
+    sections: [
+      {
+        heading: 'AI where it helps, precision where it matters',
+        paragraphs: [
+          'Image-generation models are good at one-off pictures but cannot put a name in exactly the same spot on 500 certificates. Visora uses AI only for the design step: it chooses a layout, colours, fonts and the wording of the static text. The result is a normal HTML template that renders identically every time.',
+          'Because the template is created once and reused, generating a thousand images costs no AI at all, so the free plan can stay generous.',
+        ],
+      },
+      {
+        heading: 'What you can create',
+        paragraphs: [],
+        bullets: [
+          'Certificates and diplomas with name, course, date and signer fields',
+          'Open Graph images with title, subtitle and author',
+          'Product banners with photo, price, old price and discount badge',
+          'Quote and announcement cards for Instagram and Telegram',
+        ],
+      },
+      {
+        heading: 'You stay in control',
+        paragraphs: [
+          'The generated template opens in the editor with a live preview. Change any text or colour, edit the HTML, add your own fields, then use it from the dashboard, a spreadsheet upload or the API. You can write the request in English, Ukrainian or Russian.',
+          'If the AI is busy, Visora falls back to a built-in layout chosen from your description, so you always get a usable template.',
+        ],
+      },
+    ],
+    steps: [
+      { title: 'Describe it', text: 'One or two sentences: what it is, the colours, the mood.' },
+      { title: 'Edit the result', text: 'Adjust text and colours with a live preview.' },
+      { title: 'Render at scale', text: 'One click, a spreadsheet of rows, or an API call.' },
+    ],
+    faq: [
+      {
+        q: 'Is the AI generator free?',
+        a: 'Yes. The Free plan includes 5 AI generations per day, Growth 30 and Scale 100. Generating a template does not use render credits.',
+      },
+      {
+        q: 'Does AI generate every image?',
+        a: 'No. AI only designs the template once. Every image after that is rendered by a real browser from your data, so results are exact and consistent.',
+      },
+      {
+        q: 'What languages can I write in?',
+        a: 'English, Ukrainian and Russian work well. The caption text on the template follows the language of your description.',
+      },
+      {
+        q: 'Can I change the result?',
+        a: 'Yes. Every generated template is a normal template in your account with a live-preview editor.',
+      },
+    ],
+    ctaLabel: 'Try the AI generator free',
+  },
+  {
     slug: 'html-to-image-api',
     label: 'HTML to Image API',
     meta: {
@@ -277,9 +340,9 @@ export const USE_CASES: UseCase[] = [
 /** Meta for every public route. Policy pages mirror their existing copy. */
 export const ROUTE_META: Record<string, RouteMeta> = {
   '/': {
-    title: 'Visora — HTML to Image API & Bulk Image Generator (Free Beta)',
+    title: 'Visora — AI Template Generator & Bulk Image API (Free Beta)',
     description:
-      'Turn HTML and Tailwind templates into OG images, product banners and certificates — via API or from a CSV/Excel file. Rendered by real Chromium. Free plan, open beta.',
+      'Describe a certificate, banner or OG image and get an editable template. Render it pixel-perfect via API or in bulk from Excel/CSV with real Chromium. Free plan, open beta.',
   },
   '/docs': {
     title: 'API Documentation — Render HTML Templates to PNG/JPEG · Visora',

@@ -79,8 +79,8 @@ const VisoraHero: React.FC = () => {
               className="text-base sm:text-lg md:text-xl text-gray-400 mb-6 md:mb-12 max-w-2xl animate-blur-fade-up"
               style={{ animationDelay: '500ms' }}
             >
-              Turn HTML and Tailwind templates into OG images, product banners, and
-              certificates — rendered by real Chromium, not a language model guessing at pixels.
+              Describe a certificate, banner or OG image — AI builds the template, real Chromium renders it
+              pixel-perfect. One at a time, or thousands from a spreadsheet.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
@@ -89,7 +89,7 @@ const VisoraHero: React.FC = () => {
                 className="bg-white text-black rounded-full font-medium px-6 sm:px-8 py-2.5 sm:py-3 flex items-center gap-2 hover:bg-gray-200 transition-colors animate-blur-fade-up cursor-pointer"
                 style={{ animationDelay: '600ms' }}
               >
-                <span>{session ? 'Go to dashboard' : 'Get your API key'}</span>
+                <span>{session ? 'Go to dashboard' : 'Try it free'}</span>
                 <ArrowRight className="w-[18px] h-[18px]" />
               </button>
               <button

@@ -185,6 +185,30 @@ export default function Docs() {
             </p>
           </Section>
 
+          <Section id="ai-templates" title="AI template generation">
+            <p>
+              <code className="text-white">POST</code>{' '}
+              <code className="text-white">https://api.visor-a.com/api/v1/ai/template</code>
+            </p>
+            <p>
+              Send a short description and get back a ready-to-save template (HTML, size, default variables). AI
+              only designs the template; rendering it afterwards uses no AI. Same Bearer API key. Does not use render
+              credits. Limits per UTC day: Free 5, Growth 30, Scale 100.
+            </p>
+            <CodeBlock>{`curl -X POST https://api.visor-a.com/api/v1/ai/template \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "prompt": "Certificate for a Python course, navy and gold" }'`}</CodeBlock>
+            <p>
+              The response contains <code className="text-white">data.html_body</code>,{' '}
+              <code className="text-white">title</code>, <code className="text-white">category</code>,{' '}
+              <code className="text-white">width</code>, <code className="text-white">height</code>,{' '}
+              <code className="text-white">default_variables</code> and <code className="text-white">remaining</code>{' '}
+              (generations left today). <code className="text-white">GET</code> on the same path returns the
+              remaining count.
+            </p>
+          </Section>
+
           <Section id="webhooks" title="Webhooks">
             <p>
               On Growth and Scale, set a webhook URL from your{' '}

@@ -29,7 +29,7 @@ export const SOFTWARE_LD = {
   name: SITE_NAME,
   url: `${SITE_URL}/`,
   description:
-    'HTML to image API and bulk image generator: turns HTML and Tailwind templates into OG images, product banners and certificates, rendered by real headless Chromium.',
+    'AI template generator and bulk image API: describe a certificate, banner or OG image, get an editable template, then render it pixel-perfect with real headless Chromium via API or from a spreadsheet.',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Web',
   offers: [
