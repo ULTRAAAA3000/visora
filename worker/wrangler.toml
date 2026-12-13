@@ -25,6 +25,17 @@ binding = "MYBROWSER"
 binding = "RENDERS"
 bucket_name = "visora-renders"
 
+# Workers AI — used only by POST /api/v1/ai/template (lib/ai-template.ts).
+# The model returns a tiny JSON spec; HTML is built in code, so a request
+# costs a fraction of a cent. Free allocation is 10,000 neurons/day per
+# account. Cap model calls per UTC day with AI_DAILY_CAP below; past it
+# the endpoint keeps working via keyword heuristics, with no tokens spent.
+[ai]
+binding = "AI"
+
+[vars]
+AI_DAILY_CAP = "300"
+
 # Monobank reconciliation cron (Rail B) — polls the statement every 5
 # minutes looking for VISORA-{n} references in incoming transfers.
 # Monobank itself rate-limits statement calls to 1/60s, so don't go

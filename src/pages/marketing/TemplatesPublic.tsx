@@ -7,6 +7,7 @@ import TemplateThumb from '../../components/TemplateThumb';
 import { supabase } from '../../lib/supabase';
 import { usePageMeta } from '../../lib/usePageMeta';
 import type { TemplateGalleryEntry } from '../../lib/database.types';
+import { ROUTE_META } from '../../content/seo';
 
 /**
  * Public gallery — anonymous visitors can browse what's available before
@@ -16,12 +17,7 @@ import type { TemplateGalleryEntry } from '../../lib/database.types';
  * of silently disappearing for logged-out visitors. See migration 0010.
  */
 export default function TemplatesPublic() {
-  usePageMeta({
-    title: 'Template Gallery',
-    description:
-      '30+ ready-made templates for OG images, product banners, certificates, and social cards — Free, Growth and Scale-exclusive designs, usable with no HTML/CSS writing required.',
-    path: '/templates',
-  });
+  usePageMeta({ ...ROUTE_META['/templates'], path: '/templates', suffix: false });
 
   const [templates, setTemplates] = useState<TemplateGalleryEntry[]>([]);
   const [loading, setLoading] = useState(true);

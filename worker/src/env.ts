@@ -1,6 +1,12 @@
 export interface Env {
   MYBROWSER: Fetcher;
   RENDERS: R2Bucket;
+  // Workers AI binding (wrangler.toml [ai]) — powers POST /api/v1/ai/template.
+  // Optional on purpose: without it the endpoint falls back to keyword
+  // heuristics instead of failing. See lib/ai-template.ts.
+  AI?: { run(model: string, input: unknown): Promise<unknown> };
+  // Global ceiling on real model calls per UTC day (default 300).
+  AI_DAILY_CAP?: string;
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   // Optional — the contact form (and now the payment email receipts)

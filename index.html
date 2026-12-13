@@ -12,19 +12,19 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href="https://visor-a.com/" />
 
-    <title>Visora — Images your brand never gets wrong.</title>
+    <title>Visora — AI Template Generator &amp; Bulk Image API (Free Beta)</title>
     <meta
       name="description"
-      content="Turn HTML and Tailwind templates into OG images, product banners, and certificates — rendered by real Chromium, not a language model guessing at pixels."
+      content="Describe a certificate, banner or OG image and get an editable template. Render it pixel-perfect via API or in bulk from Excel/CSV with real Chromium. Free plan, open beta."
     />
 
     <!-- Open Graph / social previews -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Visora" />
-    <meta property="og:title" content="Visora — Images your brand never gets wrong." />
+    <meta property="og:title" content="Visora — AI Template Generator &amp; Bulk Image API (Free Beta)" />
     <meta
       property="og:description"
-      content="Turn HTML and Tailwind templates into OG images, product banners, and certificates — rendered by real Chromium, not a language model guessing at pixels."
+      content="Describe a certificate, banner or OG image and get an editable template. Render it pixel-perfect via API or in bulk from Excel/CSV with real Chromium. Free plan, open beta."
     />
     <meta property="og:url" content="https://visor-a.com/" />
     <meta property="og:image" content="https://visor-a.com/og-image.png" />
@@ -32,45 +32,29 @@
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Visora — Images your brand never gets wrong." />
+    <meta name="twitter:title" content="Visora — AI Template Generator &amp; Bulk Image API (Free Beta)" />
     <meta
       name="twitter:description"
-      content="Turn HTML and Tailwind templates into OG images, product banners, and certificates — rendered by real Chromium, not a language model guessing at pixels."
+      content="Describe a certificate, banner or OG image and get an editable template. Render it pixel-perfect via API or in bulk from Excel/CSV with real Chromium. Free plan, open beta."
     />
     <meta name="twitter:image" content="https://visor-a.com/og-image.png" />
 
-    <!-- Structured data for search engines and AI answer engines -->
+    <!-- Structured data — keep in sync with src/content/structuredData.ts.
+         The Pages middleware (functions/_middleware.ts) serves the same
+         objects to crawlers. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Visora",
         "url": "https://visor-a.com/",
-        "description": "API-first tool that turns HTML and Tailwind templates into images — OG images, product banners, certificates — rendered by real headless Chromium, not a language model guessing at pixels.",
+        "description": "AI template generator and bulk image API: describe a certificate, banner or OG image, get an editable template, then render it pixel-perfect with real headless Chromium via API or from a spreadsheet.",
         "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Any (API-based, no install required)",
+        "operatingSystem": "Web",
         "offers": [
-          {
-            "@type": "Offer",
-            "name": "Free",
-            "price": "0",
-            "priceCurrency": "USD",
-            "description": "500 renders/month, 1 API key"
-          },
-          {
-            "@type": "Offer",
-            "name": "Pro",
-            "price": "19",
-            "priceCurrency": "USD",
-            "description": "20,000 renders/month, 5 API keys, 4K output, webhooks"
-          },
-          {
-            "@type": "Offer",
-            "name": "Agency",
-            "price": "49",
-            "priceCurrency": "USD",
-            "description": "100,000 renders/month, unlimited API keys, agency-exclusive templates, priority queue"
-          }
+          { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "500 credits per 30 days, 1 API key" },
+          { "@type": "Offer", "name": "Growth", "price": "20", "priceCurrency": "USD", "description": "10,000 credits per 30 days, 5 API keys, 4K output, webhooks, no watermark" },
+          { "@type": "Offer", "name": "Scale", "price": "50", "priceCurrency": "USD", "description": "30,000 credits per 30 days, unlimited API keys, priority queue, Scale-exclusive templates" }
         ]
       }
     </script>
@@ -82,6 +66,15 @@
         "url": "https://visor-a.com/",
         "logo": "https://visor-a.com/apple-touch-icon.png",
         "email": "visora.image@gmail.com"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Visora",
+        "alternateName": ["Visora HTML to Image API", "visor-a.com"],
+        "url": "https://visor-a.com/"
       }
     </script>
   </head>
