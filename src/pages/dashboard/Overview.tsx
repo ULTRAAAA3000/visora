@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { generateApiKey, generateWebhookSecret } from '../../lib/apiKey';
 import BuyCreditsModal from '../../components/dashboard/BuyCreditsModal';
 import WatermarkSettings from '../../components/dashboard/WatermarkSettings';
+import { RENDER_API_BASE } from '../../lib/apiBase';
 
 const PLAN_LABEL: Record<string, string> = { free: 'Free', growth: 'Growth', scale: 'Scale' };
 const WEBHOOK_PLANS = new Set(['growth', 'scale']);
@@ -149,8 +150,7 @@ export default function Overview() {
   };
 
   const handleSendTestWebhook = async () => {
-    const apiBase = import.meta.env.VITE_RENDER_API_URL;
-    if (!apiBase) return;
+    const apiBase = RENDER_API_BASE;
 
     setTestSending(true);
     setTestResult(null);
@@ -293,18 +293,14 @@ export default function Overview() {
 
             {profile.webhook_url && profile.webhook_secret && (
               <div className="mt-4">
-                {import.meta.env.VITE_RENDER_API_URL ? (
-                  <button
-                    onClick={handleSendTestWebhook}
-                    disabled={testSending}
-                    className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors disabled:opacity-50"
-                  >
-                    <Send className={`w-3.5 h-3.5 ${testSending ? 'animate-pulse' : ''}`} />
-                    {testSending ? 'Sending…' : 'Send test event'}
-                  </button>
-                ) : (
-                  <p className="text-[11px] text-gray-600">Test-send isn't wired up yet.</p>
-                )}
+                <button
+                  onClick={handleSendTestWebhook}
+                  disabled={testSending}
+                  className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors disabled:opacity-50"
+                >
+                  <Send className={`w-3.5 h-3.5 ${testSending ? 'animate-pulse' : ''}`} />
+                  {testSending ? 'Sending…' : 'Send test event'}
+                </button>
                 {testResult === 'ok' && <p className="text-xs text-emerald-400/80 mt-2">Sent — check your endpoint.</p>}
                 {testResult === 'error' && (
                   <p className="text-xs text-red-400/80 mt-2">Couldn't reach that URL, or it returned an error.</p>

@@ -17,6 +17,7 @@ import { extractVariableKeys, humanizeKey } from '../../lib/template';
 import { useToast } from '../../components/ToastProvider';
 import { trackVisibilityDuringRender, shouldNotifyRenderComplete } from '../../lib/renderNotify';
 import type { Template } from '../../lib/database.types';
+import { RENDER_API_BASE } from '../../lib/apiBase';
 
 type RowStatus = 'pending' | 'rendering' | 'done' | 'error';
 
@@ -166,9 +167,9 @@ export default function Bulk() {
   const handleGenerate = async () => {
     if (!selectedTemplate || !profile || !allMapped) return;
 
-    const apiBase = import.meta.env.VITE_RENDER_API_URL;
+    const apiBase = RENDER_API_BASE;
     if (!apiBase) {
-      setParseError('Render API isn\u2019t configured yet — VITE_RENDER_API_URL is missing.');
+      setParseError('Render API isn\u2019t reachable right now — please try again.');
       return;
     }
 

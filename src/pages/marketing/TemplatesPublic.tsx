@@ -19,7 +19,7 @@ export default function TemplatesPublic() {
   usePageMeta({
     title: 'Template Gallery',
     description:
-      '30+ ready-made templates for OG images, product banners, certificates, and social cards — Free, Pro, and Agency-exclusive designs, usable with no HTML/CSS writing required.',
+      '30+ ready-made templates for OG images, product banners, certificates, and social cards — Free, Growth and Scale-exclusive designs, usable with no HTML/CSS writing required.',
     path: '/templates',
   });
 

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ImagePlus, X, Loader2 } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
+import { RENDER_API_BASE } from '../../lib/apiBase';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -30,7 +31,7 @@ export default function WatermarkSettings() {
 
   if (!profile) return null;
 
-  const apiBase = import.meta.env.VITE_RENDER_API_URL;
+  const apiBase = RENDER_API_BASE;
   const hasLogo = Boolean(profile.watermark_logo_key);
   const logoUrl = hasLogo && apiBase ? `${apiBase.replace(/\/$/, '')}/watermark-logo/${profile.id}` : null;
 

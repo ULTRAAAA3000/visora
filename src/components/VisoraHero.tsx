@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Zap, Timer, ShieldCheck, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Zap, Timer, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import SiteHeader from './landing/SiteHeader';
 
@@ -100,23 +100,6 @@ const VisoraHero: React.FC = () => {
                 Read the docs
               </button>
             </div>
-          </div>
-
-          <div className="flex items-center gap-3 w-full md:w-auto justify-start md:justify-end">
-            <button
-              className="rounded-full liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-white/10 transition-colors animate-blur-fade-up cursor-pointer flex items-center justify-center"
-              style={{ animationDelay: '800ms' }}
-              aria-label="Previous template"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              className="rounded-full liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 hover:bg-white/10 transition-colors animate-blur-fade-up cursor-pointer flex items-center justify-center"
-              style={{ animationDelay: '900ms' }}
-              aria-label="Next template"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
           </div>
         </div>
       </main>

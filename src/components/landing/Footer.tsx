@@ -5,13 +5,20 @@ const PRODUCT_LINKS = [
   { label: 'OG Images', href: '/#services' },
   { label: 'Product Banners', href: '/#services' },
   { label: 'Certificates & Badges', href: '/#services' },
-  { label: 'Templates gallery', href: '/signup' },
+  { label: 'Templates gallery', href: '/templates' },
 ];
 
 const COMPANY_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'Showcase', href: '/#showcase' },
   { label: 'Contact', href: '/contact' },
+];
+
+const DEVELOPER_LINKS = [
+  { label: 'Get an API key', href: '/signup' },
+  { label: 'API docs', href: '/docs' },
+  { label: 'Getting started guide', href: '/guide' },
+  { label: 'Changelog', href: '/changelog' },
 ];
 
 export default function Footer() {
@@ -75,11 +82,9 @@ export default function Footer() {
         <div>
           <p className="text-xs uppercase tracking-widest text-white/40 mb-4">Developers</p>
           <ul className="space-y-3">
-            <li>
-              <Link to="/signup" className="text-[#D7E2EA]/70 hover:text-white transition-colors text-sm">
-                Get an API key
-              </Link>
-            </li>
+            {DEVELOPER_LINKS.map((link) => (
+              <li key={link.label}>{renderLink(link.href, link.label)}</li>
+            ))}
           </ul>
         </div>
       </div>

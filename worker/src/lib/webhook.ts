@@ -1,5 +1,5 @@
 /**
- * Outbound render-completion webhooks — Pro/Agency feature.
+ * Outbound render-completion webhooks — Growth/Scale feature.
  *
  * Fire-and-forget: called from inside `ctx.waitUntil(...)` in
  * index.ts, so a slow or dead endpoint on the customer's side never

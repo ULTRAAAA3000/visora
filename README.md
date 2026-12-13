@@ -10,7 +10,7 @@ Chromium instead of an AI model guessing at pixels.
 - ✅ **Phase 2** — Supabase schema + render engine (`supabase/`, `worker/`)
 - ✅ **Phase 3** — Dashboard: auth, API key, template editor with live preview
 - ✅ Fully TypeScript (frontend + Worker) — see "Type safety" below
-- ⬜ Phase 4 — CI/CD & production deployment polish
+- ✅ Open beta — see `BETA_LAUNCH.md` for what works and the manual launch checklist
 - ✅ Billing — self-hosted, no third-party payment processor: prepaid
   30-day plans (Growth/Scale) and one-time credit top-ups, paid by bank
   transfer (Monobank reconciliation) or direct on-chain USDT

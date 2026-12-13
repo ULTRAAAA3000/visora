@@ -12,34 +12,34 @@ export default function AdminRoute({ children }: { children: ReactNode }) {
   // is_admin via SQL after the session already exists wouldn't be
   // reflected without a full logout/login. A fresh RPC call on every
   // visit to /admin sidesteps that staleness entirely.
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [checking, setChecking] = useState(true);
+  //
+  // The result is keyed by the user id it was checked for. The old
+  // version used a separate `checking` flag that the first effect run
+  // (session still null while auth initialises) set to false — so the
+  // very first render after the session arrived saw checking=false and
+  // isAdmin=null and bounced real admins to /dashboard before the RPC
+  // even started. Comparing ids makes "not checked yet for this user"
+  // impossible to mistake for "checked and not an admin".
+  const userId = session?.user.id ?? null;
+  const [result, setResult] = useState<{ userId: string; isAdmin: boolean } | null>(null);
 
   useEffect(() => {
-    if (!session) {
-      setChecking(false);
-      return;
-    }
+    if (!userId) return;
     let cancelled = false;
-    setChecking(true);
-    supabase
-      .rpc('is_admin')
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error) {
-          console.error('is_admin check failed', error);
-          setIsAdmin(false);
-        } else {
-          setIsAdmin(Boolean(data));
-        }
-        setChecking(false);
-      });
+    supabase.rpc('is_admin').then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) console.error('is_admin check failed', error);
+      setResult({ userId, isAdmin: !error && Boolean(data) });
+    });
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  }, [userId]);
 
-  if (loading || (session && checking)) {
+  const checking = Boolean(userId) && result?.userId !== userId;
+  const isAdmin = result?.userId === userId && result.isAdmin;
+
+  if (loading || checking) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <p className="text-gray-400 text-sm">Loading…</p>

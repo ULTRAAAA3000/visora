@@ -55,7 +55,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     title: 'Webhooks',
-    description: 'Get notified when a render finishes instead of polling. Pro/Agency.',
+    description: 'Get notified when a render finishes instead of polling. Growth/Scale plans.',
     url: '/docs#webhooks',
     category: 'Docs',
   },
@@ -105,8 +105,8 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
 
   // Rest of the site
-  { title: 'Templates gallery', description: '30+ ready-made presets, free/Pro/Agency.', url: '/templates', category: 'Site' },
-  { title: 'Pricing', description: 'Free, Pro, and Agency plans compared.', url: '/#pricing', category: 'Site' },
+  { title: 'Templates gallery', description: '30+ ready-made presets for OG images, banners and certificates.', url: '/templates', category: 'Site' },
+  { title: 'Pricing', description: 'Free, Growth, and Scale plans compared.', url: '/#pricing', category: 'Site' },
   { title: 'Changelog', description: "What's shipped, in order.", url: '/changelog', category: 'Site' },
   { title: 'Contact', description: 'Reach us directly — bugs, questions, partnerships.', url: '/contact', category: 'Site' },
   { title: 'Refund Policy', description: '14-day money-back guarantee, no questions asked.', url: '/refund', category: 'Site' },
