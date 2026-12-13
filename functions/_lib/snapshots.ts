@@ -5,6 +5,26 @@
 // never says anything the live site doesn't. When that copy changes, update
 // this file too.
 
+import { USE_CASES, type UseCase } from '../../src/content/seo';
+import {
+  SOFTWARE_LD,
+  ORGANIZATION_LD,
+  WEBSITE_LD,
+  faqJsonLd,
+} from '../../src/content/structuredData';
+
+// Title, description, canonical, OG/Twitter tags, breadcrumbs and the
+// site-wide link list are injected by _middleware.ts from
+// src/content/seo.ts, so they stay identical for bots and browsers.
+
+export function esc(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function jsonLd(data: unknown): string {
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
 const SHARED_HEAD = `
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -59,26 +79,14 @@ export function homepageSnapshot(): string {
 ${SHARED_HEAD}
   <title>Visora — Images your brand never gets wrong.</title>
   <meta name="description" content="Turn HTML and Tailwind templates into OG images, product banners, and certificates — rendered by real Chromium, not a language model guessing at pixels." />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Visora",
-    "url": "https://visor-a.com/",
-    "description": "API-first tool that turns HTML and Tailwind templates into images — OG images, product banners, certificates — rendered by real headless Chromium, not a language model guessing at pixels.",
-    "applicationCategory": "DeveloperApplication",
-    "offers": [
-      { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "500 renders/month, 1 API key" },
-      { "@type": "Offer", "name": "Pro", "price": "19", "priceCurrency": "USD", "description": "20,000 renders/month, 5 API keys, 4K output, webhooks" },
-      { "@type": "Offer", "name": "Agency", "price": "49", "priceCurrency": "USD", "description": "100,000 renders/month, unlimited API keys, agency-exclusive templates, priority queue" }
-    ]
-  }
-  </script>
+  ${jsonLd(SOFTWARE_LD)}
+  ${jsonLd(ORGANIZATION_LD)}
+  ${jsonLd(WEBSITE_LD)}
 </head>
 <body>
   <main>
     <h1>Images your brand never gets wrong.</h1>
-    <p>Turn HTML and Tailwind templates into OG images, product banners, and certificates — rendered by real Chromium, not a language model guessing at pixels.</p>
+    <p>Visora is an HTML to image API and bulk image generator. Turn HTML and Tailwind templates into OG images, product banners, and certificates — via one API call or from a CSV/Excel file — rendered by real Chromium, not a language model guessing at pixels. Now in open beta with a free plan.</p>
     <ul>
       <li>&lt; 150ms renders</li>
       <li>Pixel-exact, every time</li>
@@ -90,18 +98,18 @@ ${SHARED_HEAD}
 
     <h2>What you can render</h2>
     <ul>
-      <li><strong>OG Images</strong> — Auto-generate social share images for every blog post, product page, or listing — pixel-exact every time.</li>
-      <li><strong>Product Banners</strong> — E-commerce banners, discount tags, and marketing creatives rendered straight from your product data.</li>
-      <li><strong>Certificates &amp; Badges</strong> — Course completions, achievements, and credentials — issued as branded, verifiable images.</li>
+      <li><strong><a href="/og-image-generator">OG Images</a></strong> — Auto-generate social share images for every blog post, product page, or listing — pixel-exact every time.</li>
+      <li><strong><a href="/product-banner-generator">Product Banners</a></strong> — E-commerce banners, discount tags, and marketing creatives rendered straight from your product data.</li>
+      <li><strong><a href="/certificate-generator">Certificates &amp; Badges</a></strong> — Course completions, achievements, and credentials — issued as branded, verifiable images.</li>
       <li><strong>Social Cards</strong> — Quote cards, announcement graphics, and podcast covers ready to post the moment content ships.</li>
-      <li><strong>Developer API</strong> — One POST request, one JSON payload, one image URL back — deploy in minutes, not sprints.</li>
+      <li><strong><a href="/html-to-image-api">Developer API</a></strong> — One POST request, one JSON payload, one image URL back — deploy in minutes, not sprints.</li>
     </ul>
 
     <h2>Pricing</h2>
     <ul>
-      <li><strong>Free</strong> — $0 forever — 500 renders/month, 1 API key, 1 concurrent render, 1 team seat, Visora badge watermark, community support.</li>
-      <li><strong>Pro</strong> — $19/month — 20,000 renders/month, 5 API keys, 5 concurrent renders, 3 team seats, 4K output, custom fonts, no watermark, webhooks, email support.</li>
-      <li><strong>Agency</strong> — $49/month — 100,000 renders/month, unlimited API keys, 20 concurrent renders, unlimited team seats, agency-exclusive templates, priority render queue, priority + Slack support.</li>
+      <li><strong>Free</strong> — $0 forever — 500 credits per 30 days, 1 API key, 1 concurrent render, max 1200×630, Visora badge watermark, community support.</li>
+      <li><strong>Growth</strong> — $20 per 30 days (prepaid) — 10,000 credits, 5 API keys, 5 concurrent renders, 3 team seats, 4K output, custom fonts, no watermark, webhooks, email support.</li>
+      <li><strong>Scale</strong> — $50 per 30 days (prepaid) — 30,000 credits, unlimited API keys, 20 concurrent renders, unlimited team seats, Scale-exclusive templates, priority render queue, priority + Slack support.</li>
     </ul>
     <p>All tiers include real Chromium rendering and custom HTML/Tailwind templates.</p>
 
@@ -166,7 +174,7 @@ ${SHARED_HEAD}
     <p>Your plan's monthly render quota and current usage are visible on your dashboard. Requests past the quota return 429 until it resets or you upgrade.</p>
 
     <h2>Webhooks</h2>
-    <p>On Pro and Agency, set a webhook URL from your dashboard and Visora POSTs a <code>render.completed</code> event there on every render, signed with HMAC-SHA256 (<code>X-Visora-Signature</code> header) so you can verify it's really from Visora.</p>
+    <p>On Growth and Scale, set a webhook URL from your dashboard and Visora POSTs a <code>render.completed</code> event there on every render, signed with HMAC-SHA256 (<code>X-Visora-Signature</code> header) so you can verify it's really from Visora.</p>
 
     <h2>Integrations</h2>
     <ul>
@@ -242,13 +250,13 @@ export function templatesSnapshot(): string {
 <head>
 ${SHARED_HEAD}
   <title>Template Gallery · Visora</title>
-  <meta name="description" content="30+ ready-made templates for OG images, product banners, certificates, and social cards — Free, Pro, and Agency-exclusive designs, usable with no HTML/CSS writing required." />
+  <meta name="description" content="30+ ready-made templates for OG images, product banners, certificates, and social cards — Free, Growth and Scale-exclusive designs, usable with no HTML/CSS writing required." />
   <link rel="canonical" href="https://visor-a.com/templates" />
 </head>
 <body>
   <main>
     <h1>Template gallery</h1>
-    <p>30+ preset templates, organized Free / Pro / Agency. Use any of them by <code>template_id</code> — no HTML or CSS writing required — or build your own from scratch.</p>
+    <p>30+ preset templates, organized Free / Growth / Scale. Use any of them by <code>template_id</code> — no HTML or CSS writing required — or build your own from scratch.</p>
 
     <h2>Categories</h2>
     <ul>
@@ -256,7 +264,7 @@ ${SHARED_HEAD}
       <li>Product banners — e-commerce banners, discount tags, marketing creatives.</li>
       <li>Certificates &amp; badges — course completions, achievements, credentials.</li>
       <li>Social &amp; podcast assets — quote cards, announcement graphics, podcast covers.</li>
-      <li>Agency-exclusive — designs only available on the Agency plan.</li>
+      <li>Scale-exclusive — designs only available on the Scale plan.</li>
     </ul>
 
     <p>Every preset is rendered the same way as a custom template: real headless Chromium, pixel-exact, in under 150ms.</p>
@@ -416,3 +424,56 @@ ${SHARED_HEAD}
 </body>
 </html>`;
 }
+
+export function useCaseSnapshot(uc: UseCase): string {
+  const sections = uc.sections
+    .map(
+      (sec) => `
+    <h2>${esc(sec.heading)}</h2>
+    ${sec.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n    ')}
+    ${sec.bullets ? `<ul>${sec.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}`
+    )
+    .join('\n');
+  return `<!doctype html>
+<html lang="en">
+<head>
+${SHARED_HEAD}
+  <title>${esc(uc.meta.title)}</title>
+  <meta name="description" content="${esc(uc.meta.description)}" />
+  ${jsonLd(faqJsonLd(uc))}
+</head>
+<body>
+  <main>
+    <p>${esc(uc.eyebrow)}</p>
+    <h1>${esc(uc.h1)}</h1>
+    <p>${esc(uc.intro)}</p>
+    <p><a href="/signup">${esc(uc.ctaLabel)}</a> · <a href="/templates">Browse templates</a></p>
+
+    <h2>How it works</h2>
+    <ol>${uc.steps.map((st) => `<li><strong>${esc(st.title)}</strong> — ${esc(st.text)}</li>`).join('')}</ol>
+${sections}
+    ${uc.code ? `<h2>Example request</h2>\n    <pre><code>${esc(uc.code)}</code></pre>\n    <p>Full reference in the <a href="/docs">API documentation</a>.</p>` : ''}
+
+    <h2>Frequently asked questions</h2>
+    ${uc.faq.map((f) => `<h3>${esc(f.q)}</h3>\n    <p>${esc(f.a)}</p>`).join('\n    ')}
+
+    <p>Visora is in open beta. Free plan, no credit card. <a href="/signup">Create a free account</a>.</p>
+  </main>
+</body>
+</html>`;
+}
+
+/** Path → crawler snapshot. */
+export const SNAPSHOTS: Record<string, () => string> = {
+  '/': homepageSnapshot,
+  '/docs': docsSnapshot,
+  '/guide': guideSnapshot,
+  '/templates': templatesSnapshot,
+  '/changelog': changelogSnapshot,
+  '/contact': contactSnapshot,
+  '/about': aboutSnapshot,
+  '/refund': refundSnapshot,
+  '/terms': termsSnapshot,
+  '/privacy': privacySnapshot,
+  ...Object.fromEntries(USE_CASES.map((uc) => [`/${uc.slug}`, () => useCaseSnapshot(uc)])),
+};

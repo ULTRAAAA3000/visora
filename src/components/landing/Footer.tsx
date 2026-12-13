@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import { PrimaryButton } from './Buttons';
+import { USE_CASES } from '../../content/seo';
 
 const PRODUCT_LINKS = [
-  { label: 'OG Images', href: '/#services' },
-  { label: 'Product Banners', href: '/#services' },
-  { label: 'Certificates & Badges', href: '/#services' },
+  ...USE_CASES.map((uc) => ({ label: uc.label, href: `/${uc.slug}` })),
   { label: 'Templates gallery', href: '/templates' },
 ];
 

@@ -1,6 +1,7 @@
 import SiteHeader from '../../components/landing/SiteHeader';
 import Footer from '../../components/landing/Footer';
 import { usePageMeta } from '../../lib/usePageMeta';
+import { ROUTE_META } from '../../content/seo';
 
 function CodeBlock({ children }: { children: string }) {
   return (
@@ -31,12 +32,7 @@ const TOC = [
 ];
 
 export default function Docs() {
-  usePageMeta({
-    title: 'API Documentation',
-    description:
-      'Full Visora API reference: authentication, the render endpoint, request/response shapes, error codes, rate limits, webhooks, and no-code integrations.',
-    path: '/docs',
-  });
+  usePageMeta({ ...ROUTE_META['/docs'], path: '/docs', suffix: false });
 
   return (
     <div className="bg-black min-h-screen">

@@ -24,6 +24,8 @@ import NotFound from './pages/NotFound';
 import TemplatesPublic from './pages/marketing/TemplatesPublic';
 import Changelog from './pages/marketing/Changelog';
 import Contact from './pages/marketing/Contact';
+import UseCasePage from './pages/marketing/UseCase';
+import { USE_CASES } from './content/seo';
 import DashboardLayout from './pages/dashboard/DashboardLayout';
 import Overview from './pages/dashboard/Overview';
 import Templates from './pages/dashboard/Templates';
@@ -77,6 +79,9 @@ ReactDOM.createRoot(rootElement).render(
           <Route path="/templates" element={<TemplatesPublic />} />
           <Route path="/changelog" element={<Changelog />} />
           <Route path="/contact" element={<Contact />} />
+          {USE_CASES.map((uc) => (
+            <Route key={uc.slug} path={`/${uc.slug}`} element={<UseCasePage useCase={uc} />} />
+          ))}
 
           <Route
             path="/connect"

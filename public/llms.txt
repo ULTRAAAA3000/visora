@@ -1,6 +1,6 @@
 # Visora
 
-> Visora is an API-first tool that turns HTML and Tailwind CSS templates into images — OG images, product banners, certificates, social cards — rendered by real headless Chromium (not a diffusion model guessing at pixels). One API call in, a CDN-hosted PNG/JPEG URL out, typically under 150ms.
+> Visora (visor-a.com) is an HTML to image API and bulk image generator that turns HTML and Tailwind CSS templates into images — OG images, product banners, certificates, social cards — rendered by real headless Chromium (not a diffusion model guessing at pixels). One API call in, a CDN-hosted PNG/JPEG URL out, typically under 150ms.
 
 Visora is built for developers and no-code builders who need pixel-perfect, on-brand images generated programmatically at scale: dynamic OG images for blog posts, e-commerce product banners, event certificates, social media cards, and similar templated visual content.
 
@@ -9,13 +9,20 @@ Core mechanics:
 - Visora renders that template in a real Chromium instance via Cloudflare's Browser Rendering, screenshots it, and returns a hosted image URL.
 - Because it's real browser rendering, arbitrary CSS (gradients, flexbox/grid, custom fonts, Tailwind utility classes) renders exactly as it would in a browser — no approximation.
 
-Pricing: Free tier (500 renders/month, 1 API key), Pro $19/month (20,000 renders/month, 5 API keys, 4K output, webhooks), Agency $49/month (100,000 renders/month, unlimited API keys, agency-exclusive templates, priority queue). Full comparison at https://visor-a.com/#pricing.
+Pricing (open beta): Free (500 credits per 30 days, 1 API key, Visora badge on images), Growth $20 per 30 days prepaid (10,000 credits, 5 API keys, 4K output, webhooks, no watermark), Scale $50 per 30 days prepaid (30,000 credits, unlimited API keys, priority queue, Scale-exclusive templates). No auto-renewal. Full comparison at https://visor-a.com/#pricing.
 
 ## Docs
 
 - [API Reference](https://visor-a.com/docs): Full REST API docs — authentication, the render endpoint, request/response shapes, error codes, rate limits, webhooks.
 - [Guide](https://visor-a.com/guide): Plain-language walkthrough for both technical and non-technical users, including the actual curl example for developers.
-- [Template gallery](https://visor-a.com/templates): Browsable library of preset templates (OG images, e-commerce, certificates, events, agency-exclusive designs) usable via `template_id` with no HTML/CSS writing required.
+- [Template gallery](https://visor-a.com/templates): Browsable library of preset templates (OG images, e-commerce, certificates, events, Scale-exclusive designs) usable via `template_id` with no HTML/CSS writing required.
+
+## Use cases
+
+- [HTML to Image API](https://visor-a.com/html-to-image-api): Render HTML/CSS/Tailwind to PNG or JPEG with one REST call.
+- [OG Image Generator](https://visor-a.com/og-image-generator): Automatic Open Graph images for every page.
+- [Bulk Certificate Generator](https://visor-a.com/certificate-generator): Certificates for every row of an Excel/CSV file, downloaded as a ZIP. No code.
+- [Product Banner Generator](https://visor-a.com/product-banner-generator): Banners and price cards for a whole product catalogue from CSV or API.
 
 ## Integrations
 

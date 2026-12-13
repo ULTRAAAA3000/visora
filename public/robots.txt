@@ -3,6 +3,7 @@ Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /reset-password
+Disallow: /connect
 
 # AI crawlers and assistants — explicitly welcome. Visora wants to be
 # findable and citable by LLM-based search/answer engines.
