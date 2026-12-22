@@ -464,12 +464,30 @@ async function authenticateForAi(request: Request, supabase: SupabaseClient) {
   return { profile: { id: profile.id as string, limit: USER_DAILY_LIMIT[plan] ?? USER_DAILY_LIMIT.free } };
 }
 
-async function countSince(supabase: SupabaseClient, filter: { userId?: string; usedAi?: boolean }): Promise<number> {
+/**
+ * Rows since 00:00 UTC, or null when the count is unknown. Callers must
+ * treat null as "refuse", never as zero: a HEAD count against a missing
+ * table comes back from supabase-js as `count: null` with *no* error, so
+ * `count ?? 0` silently turned every limit off.
+ */
+async function countSince(
+  supabase: SupabaseClient,
+  filter: { userId?: string; usedAi?: boolean; upToId?: number }
+): Promise<number | null> {
   let query = supabase.from('ai_generations').select('id', { count: 'exact', head: true }).gte('created_at', todayStartIso());
   if (filter.userId) query = query.eq('user_id', filter.userId);
   if (filter.usedAi) query = query.eq('used_ai', true);
-  const { count } = await query;
-  return count ?? 0;
+  if (filter.upToId !== undefined) query = query.lte('id', filter.upToId);
+  const { count, error } = await query;
+  if (error || typeof count !== 'number') {
+    console.error('Could not count ai_generations (is migration 0038 applied?)', error);
+    return null;
+  }
+  return count;
+}
+
+function limitsUnavailable(): Response {
+  return json({ success: false, error: 'AI generation is temporarily unavailable. Please try again later or pick a preset template.' }, 503);
 }
 
 /** GET /api/v1/ai/template — how many generations are left today. */
@@ -477,6 +495,7 @@ export async function handleAiStatus(request: Request, supabase: SupabaseClient)
   const auth = await authenticateForAi(request, supabase);
   if (auth.error) return auth.error;
   const used = await countSince(supabase, { userId: auth.profile.id });
+  if (used === null) return limitsUnavailable();
   return json({ success: true, data: { limit: auth.profile.limit, remaining: Math.max(0, auth.profile.limit - used) } });
 }
 
@@ -498,15 +517,39 @@ export async function handleAiTemplate(request: Request, env: Env, supabase: Sup
     return json({ success: false, error: `Keep the description under ${MAX_PROMPT_CHARS} characters.` }, 400);
   }
 
-  const used = await countSince(supabase, { userId });
-  if (used >= limit) {
+  const promptHash = await sha256Hex(prompt.toLowerCase());
+
+  // Take a slot *before* doing any work, then check its position among
+  // today's rows. Checking first and logging afterwards let parallel
+  // requests all see the same count and slip past the limit. If the slot
+  // can't be recorded, nothing is generated.
+  const { data: slot, error: slotError } = await supabase
+    .from('ai_generations')
+    .insert({ user_id: userId, prompt_hash: promptHash })
+    .select('id')
+    .single();
+  if (slotError || !slot) {
+    console.error('Could not record AI generation (is migration 0038 applied?)', slotError);
+    return limitsUnavailable();
+  }
+  const releaseSlot = async () => {
+    const { error } = await supabase.from('ai_generations').delete().eq('id', slot.id);
+    if (error) console.error('Could not release AI generation slot', error);
+  };
+
+  const used = await countSince(supabase, { userId, upToId: slot.id });
+  if (used === null) {
+    await releaseSlot();
+    return limitsUnavailable();
+  }
+  if (used > limit) {
+    await releaseSlot();
     return json(
       { success: false, error: `Daily AI limit reached (${limit}). It resets at 00:00 UTC — or pick a preset template.`, limit, remaining: 0 },
       429
     );
   }
 
-  const promptHash = await sha256Hex(prompt.toLowerCase());
   let spec: TemplateSpec | null = null;
   let usedAi = false;
   let source: 'cache' | 'ai' | 'fallback' = 'fallback';
@@ -529,7 +572,7 @@ export async function handleAiTemplate(request: Request, env: Env, supabase: Sup
   if (!spec) {
     const cap = Number.parseInt(env.AI_DAILY_CAP ?? '', 10) || DEFAULT_GLOBAL_CAP;
     const globalUsed = await countSince(supabase, { usedAi: true });
-    if (env.AI && globalUsed < cap) {
+    if (env.AI && globalUsed !== null && globalUsed < cap) {
       usedAi = true;
       spec = await askModel(env, prompt);
       if (spec) source = 'ai';
@@ -537,10 +580,11 @@ export async function handleAiTemplate(request: Request, env: Env, supabase: Sup
   }
   if (!spec) spec = heuristicSpec(prompt);
 
-  const { error: insertError } = await supabase
+  const { error: updateError } = await supabase
     .from('ai_generations')
-    .insert({ user_id: userId, prompt_hash: promptHash, spec, used_ai: usedAi });
-  if (insertError) console.error('Failed to log AI generation', insertError);
+    .update({ spec, used_ai: usedAi })
+    .eq('id', slot.id);
+  if (updateError) console.error('Failed to store AI generation result', updateError);
 
   return json({
     success: true,
@@ -548,7 +592,7 @@ export async function handleAiTemplate(request: Request, env: Env, supabase: Sup
       ...buildTemplate(spec),
       source,
       limit,
-      remaining: Math.max(0, limit - used - 1),
+      remaining: Math.max(0, limit - used),
     },
   });
 }

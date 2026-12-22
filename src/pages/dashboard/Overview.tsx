@@ -31,6 +31,13 @@ export default function Overview() {
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false);
   const [buyCreditsCategory, setBuyCreditsCategory] = useState<'plan' | 'addon' | 'category'>('category');
 
+  // The profile is loaded once per session, so without this the credit
+  // balance would keep showing its sign-in value after renders.
+  useEffect(() => {
+    void refreshProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     setWebhookUrlInput(profile?.webhook_url ?? '');
   }, [profile?.webhook_url]);

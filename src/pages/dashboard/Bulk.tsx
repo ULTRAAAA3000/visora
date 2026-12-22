@@ -61,7 +61,7 @@ function rowLabel(row: BulkRow, mapping: Record<string, string>, variableKeys: s
 }
 
 export default function Bulk() {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const { showToast } = useToast();
 
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -79,6 +79,13 @@ export default function Bulk() {
   const cancelRef = useRef(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Renders spend credits server-side; keep the "may exceed your remaining
+  // credits" warning below honest on open and after each batch.
+  useEffect(() => {
+    void refreshProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -230,6 +237,7 @@ export default function Bulk() {
 
     await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
     setRunning(false);
+    void refreshProfile();
 
     visibility.stop();
     if (!cancelRef.current) {
